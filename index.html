@@ -2,911 +2,355 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <!-- the old address (shopping-insight.s923446.workers.dev) moves visitors to weilee01.com/shopping/; the weilee01.com router fetches this same file but never runs scripts -->
-<script>if (location.hostname === 'shopping-insight.s923446.workers.dev') location.replace('https://weilee01.com/shopping' + location.pathname + location.search + location.hash);</script>
+<script>if (location.hostname === 'shopping-insight.s923446.workers.dev') location.replace('https://weilee01.com/shopping' + location.pathname + location.search + location.hash);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('mo');</script>
 <title>Shopping Insight</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Wei's Taobao spending report, 2017-2026: 732 orders and NT$428,904 in one scroll.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Wei 的網購消費報告，2017-2026：732 筆訂單、NT$428,904，一次滑完。">
+<meta name="theme-color" content="#0a0a0f">
 <meta property="og:title" content="Shopping Insight · Everything I Bought">
-<meta property="og:description" content="Wei's Taobao spending report, 2017-2026.">
+<meta property="og:description" content="Wei 的網購消費報告，2017-2026。">
 <meta property="og:image" content="icon-512.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;1,500;1,600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Barlow:wght@500;600&family=Barlow+Condensed:ital,wght@0,600;1,800&display=swap">
 <style>
-  /* Layout: one long scroll; a fixed WebGL stage holds a plaster shopping cart on the right, chapters of copy scroll past on the left, a technical HUD frames it all */
-  :root {
-    --bg: #09090A; --ink: #EDEAE4; --soft: #B9B5AE; --muted: #908B84; --line: rgba(237,234,228,0.12);
-    --blue: #4F7CFF; --blue-dim: rgba(79,124,255,0.18);
-    --f-disp: 'Hanken Grotesk', 'Noto Sans TC', system-ui, sans-serif;
-    --f-body: 'Inter Tight', 'Noto Sans TC', system-ui, sans-serif;
-    --f-mono: 'JetBrains Mono', 'Noto Sans TC', ui-monospace, monospace;
-    --f-zh: 'Noto Sans TC', 'PingFang TC', sans-serif;
-    --gutter: max(16px, 6vw);
-    --panel: rgba(9,9,10,0.12);
-    color-scheme: dark;
-  }
-  /* light chapters: the whole page flips to warm paper, the canvas is transparent so it follows */
-  html.light { --bg: #ECEAE5; --ink: #141416; --soft: #45433F; --muted: #6B675F; --line: rgba(20,20,22,0.14); --blue: #2F5BEA; --panel: rgba(236,234,229,0.14); color-scheme: light; }
-  html, body { transition: background-color 700ms cubic-bezier(.23,1,.32,1), color 700ms ease; }
-  main *, .hud *, .ptag { transition: color 600ms ease, border-color 600ms ease, background-color 600ms ease; }
-  html.light .grain { mix-blend-mode: multiply; opacity: 0.05; }
-  .vignette { transition: opacity 700ms ease; }
-  html.light .vignette { opacity: 0.18; }
-  * { box-sizing: border-box; }
-  html { background: var(--bg); }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); -webkit-font-smoothing: antialiased; }
-  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; z-index: 0; }
-  .grain { position: fixed; inset: -60%; z-index: 1; pointer-events: none; opacity: 0.07; mix-blend-mode: screen; animation: grain 0.9s steps(6) infinite; }
-  @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); } 60% { transform: translate(-4%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
-  .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 65% 45%, transparent 45%, rgba(0,0,0,0.65)); }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--k:#0a0a0f;--w:#f2f0ea;--b:#4f7cff;--u:min(1vw,1.7vh);--px:clamp(20px,4.4vw,72px);
+  --big:"Barlow Condensed","Noto Sans TC","PingFang TC",sans-serif;--body:"Barlow","Noto Sans TC","PingFang TC",sans-serif}
+html{background:var(--k);-webkit-text-size-adjust:100%}
+body{font:500 17px/1.7 var(--body);color:var(--w);overflow-x:clip}
+ol,ul{list-style:none}
+/* a scene: dark, light or blue */
+.sc{--bg:var(--k);--fg:var(--w);--hi:#7196ff;--dim:rgba(242,240,234,.72);--ln:rgba(242,240,234,.2);position:relative;background:var(--bg);color:var(--fg);overflow:hidden;padding:110px var(--px)}
+.lt{--bg:var(--w);--fg:var(--k);--hi:#2f5bea;--dim:rgba(10,10,15,.72);--ln:rgba(10,10,15,.18)}
+.bl{--bg:var(--b);--fg:var(--k);--hi:#fff;--dim:rgba(10,10,15,.88);--ln:rgba(10,10,15,.3)}
+.h{font:italic 800 calc(var(--u)*13)/.86 var(--big);letter-spacing:-.012em;text-transform:uppercase}
+.h em,.n em{font-style:inherit;color:var(--hi)}
+.n{font:italic 800 calc(var(--u)*26)/.82 var(--big);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;padding-bottom:.07em}
+.n small{font-size:.3em;letter-spacing:0;margin:0 .12em}
+.z{font:900 calc(var(--u)*8.4)/1.08 "Noto Sans TC","PingFang TC",sans-serif;letter-spacing:-.02em;transform:skewX(-7deg);transform-origin:0 100%}
+.p{font-size:clamp(17px,calc(var(--u)*1.75),25px);line-height:1.6;color:var(--dim);max-width:33em;text-wrap:pretty}.p b{color:var(--fg);font-weight:700}
+.tag{font:600 clamp(16px,calc(var(--u)*1.7),23px)/1.3 var(--big);letter-spacing:.02em;color:var(--dim)}
+.mq{display:flex;white-space:nowrap;will-change:transform;width:max-content}.mq>span{flex:none;padding-right:.35em}
+.step+.step{margin-top:64px}
 
-  /* HUD */
-  .hud { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .hud::before, .hud::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; }
-  .hud::before { top: 0; height: 96px; background: linear-gradient(var(--bg) 55%, transparent); }
-  .hud::after { bottom: 0; height: 84px; background: linear-gradient(transparent, var(--bg) 55%); }
-  .hud .top { position: absolute; left: var(--gutter); right: var(--gutter); top: 0; height: 64px; z-index: 1; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
-  .hud .mark { font-family: var(--f-disp); font-size: 15px; letter-spacing: 0.02em; color: var(--ink); text-transform: none; }
-  .hud .mark i { font-style: italic; }
-  .hud .vline { position: absolute; top: 0; bottom: 0; right: calc(var(--gutter) + 5vw); width: 1px; background: var(--line); }
-  .rail { position: absolute; right: calc(var(--gutter) + 5vw - 13px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
-  .rail span { display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; height: 10px; }
-  .rail span::before { content: ''; width: 10px; height: 1px; background: var(--muted); transition: width 300ms cubic-bezier(.23,1,.32,1), background-color 300ms ease; }
-  .rail span b { font-weight: 400; opacity: 0; transform: translateX(4px); transition: opacity 200ms ease, transform 300ms cubic-bezier(.23,1,.32,1); }
-  .rail span.on::before { width: 26px; background: var(--blue); }
-  .rail span.on b { opacity: 0; }
-  .hud .bottom { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 0; height: 52px; z-index: 1; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); gap: 16px; }
-  .hud .coords { color: var(--blue); font-variant-numeric: tabular-nums; white-space: pre; }
-  .hud .bottom .mid { color: var(--soft); }
+/* pinned mode: one sticky stage, every scene stacked in it, one timeline */
+.mo .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;contain:strict}
+.mo .sc{position:absolute;inset:0;padding:0;visibility:hidden}
+.mo .in{position:absolute;inset:0;will-change:transform}
+.mo .step{position:absolute;inset:0;margin:0;visibility:hidden}
+.mo .c{position:absolute;inset:86px var(--px) 74px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(var(--u)*2.2)}
+.mo .m{display:block;overflow:clip;overflow-clip-margin:.02em;padding:.06em .1em .05em 0}.mo .m>span{display:inline-block;will-change:transform}
+.m,.m>span{display:block}
+html:not(.mo) .c{display:grid;gap:22px}
 
-  #overlay { position: fixed; inset: 0; z-index: 2; pointer-events: none; width: 100vw; height: 100vh; }
-  .tags { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-  .ptag { position: absolute; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.1em; color: var(--soft); white-space: nowrap; opacity: 0; transform: translateY(-50%); display: flex; flex-direction: column; gap: 3px; }
-  .ptag b { font-family: var(--f-zh); font-weight: 400; font-size: 13px; letter-spacing: 0.04em; color: var(--ink); }
-  .ptag em { font-style: normal; color: var(--blue); }
-  .ptag.l { text-align: right; align-items: flex-end; }
-  .dim { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.2em; fill: var(--blue); }
+.hud{position:fixed;z-index:20;inset:0;pointer-events:none;--ink:#f2f0ea;color:var(--ink);transition:color .25s;font:600 17px/1 var(--big)}
+.hud .top{position:absolute;top:0;left:0;right:0;height:72px;padding:0 var(--px);display:flex;justify-content:space-between;align-items:center}
+.hud .mark i{font-style:italic}
+.hud .bot{position:absolute;left:var(--px);right:var(--px);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:5px}
+.hud .bot button{flex:var(--f) 1 0;height:26px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;color:inherit}
+.hud .bot button::before{content:"";display:block;height:3px;border-radius:2px;background:linear-gradient(90deg,currentColor var(--v,0%),color-mix(in srgb,currentColor 26%,transparent) 0)}
+.hud button:focus-visible{outline:2px solid;outline-offset:2px}
+html:not(.mo) .hud .bot{display:none}html:not(.mo) .hud{position:absolute;height:72px}
 
-  /* chapters */
-  main { position: relative; z-index: 2; }
-  .ch { position: relative; padding-inline: var(--gutter); padding-block: 26vh 14vh; min-height: 190vh; display: flex; flex-direction: column; gap: 22vh; }
-  .ch[data-name="Exploded"] .col { width: min(30rem, 33vw); }
-  .ch .col { width: min(34rem, 40vw); margin-left: max(0px, calc(5vw - 16px)); display: flex; flex-direction: column; gap: 22px; }
-  .hero { min-height: 100vh; min-height: 100svh; padding-block: 0; justify-content: center; }
-  .hero .col { gap: 26px; width: min(44rem, 52vw); }
-  .eyebrow { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
-  .eyebrow span { color: var(--muted); margin-left: 1.6em; }
-    .zh .who { font-family: var(--f-disp); font-style: italic; font-size: 1.15em; letter-spacing: 0; color: var(--ink); margin-right: 0.3em; }
-  h1, h2 { margin: 0; font-family: var(--f-disp); font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; padding-bottom: 0.06em; }
-  h1 { font-size: clamp(3rem, 7vw, 7.4rem); line-height: 1.0; }
-  h2 { font-size: clamp(2.2rem, 4.2vw, 4.1rem); line-height: 1.06; }
-  h1 i, h2 i { font-style: italic; font-weight: 600; color: var(--blue); padding-right: 0.04em; }
-  .zh { margin: 0; font-family: var(--f-zh); font-weight: 300; font-size: clamp(0.98rem, 1.15vw, 1.1rem); letter-spacing: 0.12em; color: var(--soft); }
-  .lede { margin: 0; font-family: var(--f-zh); font-weight: 300; font-size: 15.5px; line-height: 1.9; color: var(--soft); max-width: 30rem; }
-  .lede strong { font-weight: 500; color: var(--ink); }
-  .lede em { font-style: normal; color: var(--blue); }
-  .meta { display: flex; flex-wrap: wrap; gap: 10px 26px; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
-  .meta b { color: var(--ink); font-weight: 400; }
-  /* hero key figures: three big numbers that count up on load */
-  .meta.big { gap: 14px 40px; }
-  .meta.big > span { display: flex; flex-direction: column; gap: 6px; }
-  .meta.big b { font-family: var(--f-disp); font-weight: 500; font-size: clamp(1.7rem, 2.6vw, 2.5rem); letter-spacing: -0.03em; text-transform: none; line-height: 1; font-variant-numeric: tabular-nums; }
-  .meta.big b small { font-size: 0.45em; letter-spacing: 0.04em; color: var(--muted); margin-right: 4px; font-weight: 400; }
-  .meta.big b.blue { color: var(--blue); }
-  /* category share: one 100% bar, segments line up with the rows below */
-  .catbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
-  .catbar .seg, .catbar .lbl { display: flex; gap: 2px; }
-  .catbar .seg { height: 16px; }
-  .catbar .seg i { flex: 0 0 var(--w); background: var(--blue); opacity: var(--o); }
-  .catbar .seg i.rest { background: var(--muted); opacity: 0.45; }
-  .catbar .lbl span { flex: 0 0 var(--w); font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); overflow: hidden; white-space: nowrap; }
-  .catbar .lbl span:first-child { color: var(--blue); }
-  /* sale days: share of days vs share of money, on the same 0-100% scale */
-  .ratio { display: flex; flex-direction: column; gap: 14px; max-width: 30rem; padding-top: 6px; }
-  .ratio > div { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) 4.6rem; align-items: center; gap: 14px; }
-  .ratio .l { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .ratio .bar { height: 12px; }
-  .ratio .bar i { display: block; height: 100%; width: var(--w); background: var(--muted); transform-origin: left center; }
-  .ratio .hl .bar i { background: var(--blue); }
-  .ratio b { font-family: var(--f-disp); font-weight: 500; font-size: 1.5rem; letter-spacing: -0.02em; text-align: right; font-variant-numeric: tabular-nums; }
-  .ratio .hl b { color: var(--blue); }
-  /* era shift: slope lines for the categories that moved most */
-  .slope svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .slope .ax { stroke: var(--line); stroke-width: 1; }
-  .slope .ln { fill: none; stroke: var(--muted); stroke-width: 1.5; }
-  .slope .ln.hl { stroke: var(--blue); stroke-width: 2.5; }
-  .slope .pt { fill: var(--muted); } .slope .pt.hl { fill: var(--blue); }
-  .slope text { font-family: var(--f-mono); font-size: 12.5px; fill: var(--muted); }
-  .slope text.nm { font-family: var(--f-zh); font-size: 12.5px; fill: var(--soft); }
-  .slope text.hl { fill: var(--blue); }
-  .slope text.nm.hl { fill: var(--ink); }
+/* 0 title */
+.ti .h{font-size:min(21.6vw,32vh)}
+.ti .run{font:900 min(13vh,15vw)/1.15 "Noto Sans TC","PingFang TC",sans-serif;color:var(--hi)}
+.mo .ti .run{position:absolute;left:0;bottom:58px}.mo .ti .c{bottom:calc(70px + min(15vh,17vw))}
+.ti .sub{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline}.ti .sub b{font:700 clamp(20px,calc(var(--u)*2.4),34px)/1.4 var(--body)}
+/* 1 totals */
+.to .n{font-size:min(29vw,60vh)}.to .n small{font-size:.2em}
+.to .z{font-size:calc(var(--u)*6)}
+/* 2 categories */
+.ct .trk{display:grid;gap:44px}
+.mo .ct .trk{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;gap:15vw;padding:0 14vw;will-change:transform}
+.ct li{white-space:nowrap}.ct li .z{font-size:min(17vw,31vh);line-height:1.02;transform-origin:0 50%}
+.mo .ct li{display:grid;gap:min(3vh,26px)}
+.ct li .r{display:flex;align-items:baseline;gap:.5em}.ct li .n{font-size:min(15vw,27vh);color:var(--hi)}
+.ct .bar{display:flex;gap:4px;height:12px;margin-top:40px}.mo .ct .bar{position:absolute;left:var(--px);right:var(--px);top:82px;margin:0}
+.ct .bar i{flex:var(--f) 1 0;background:var(--fg);opacity:.2;transform-origin:0 50%}.ct .bar i.on{background:var(--hi);opacity:1}
+.mo .ct .ttl{position:absolute;left:var(--px);top:108px}
+/* 3 small things */
+.sm canvas{display:none}.mo .sm canvas{display:block;position:absolute;right:0;top:0;width:48%;height:100%}
+.mo .sm .c{right:51%}
+.sm .pr{display:flex;gap:calc(var(--u)*3);align-items:flex-end}.sm .n{font-size:calc(var(--u)*16)}.sm .z{font-size:calc(var(--u)*6.2);white-space:nowrap}.sm .pr div{display:grid;gap:12px}.sm .pr div+div .n{color:var(--hi)}
+/* 4 years */
+.ye .yr{display:flex;font:italic 800 min(29.5vw,56vh)/.8 var(--big);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mo .ye .yr{position:absolute;left:var(--px);top:min(15vh,120px)}
+.ye .yr s{display:block;height:.84em;overflow:hidden;text-decoration:none;padding-right:.05em;margin-right:-.02em}.ye .yr s span{display:block;will-change:transform}.ye .yr s b{display:block;height:.84em;line-height:.84em;font-weight:inherit}
+.ye .inf{display:grid;gap:6px}.mo .ye .inf{position:absolute;right:var(--px);top:min(16vh,130px);text-align:right;justify-items:end;gap:10px}
+.ye .inf .n{font-size:calc(var(--u)*8.6);line-height:.95}.ye .inf .p{min-height:3.2em;max-width:15em}
+.ye .bars{display:flex;gap:min(1.2vw,14px);align-items:flex-end;height:240px;margin-top:40px}
+.mo .ye .bars{position:absolute;left:var(--px);right:var(--px);bottom:64px;height:27vh;margin:0}
+.ye .bars li{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:600 clamp(15px,calc(var(--u)*1.5),20px)/1.5 var(--big);color:var(--dim)}
+.ye .bars i{display:block;width:100%;height:calc(var(--v)*(100% - 1.5em));background:var(--fg);opacity:.24;transform-origin:50% 100%;border-radius:3px 3px 0 0}.ye .bars .on{color:var(--hi)}.ye .bars .on i{background:var(--hi);opacity:1}
+/* 5 outliers */
+.ou .step{background:var(--bg);color:var(--fg)}html:not(.mo) .ou .step{padding:40px 24px}
+.ou .n{font-size:min(25vw,52vh)}.ou .z{font-size:calc(var(--u)*5.6)}
+.run2{font:900 min(17vh,20vw)/1.1 "Noto Sans TC","PingFang TC",sans-serif;letter-spacing:-.02em}.mo .run2{position:absolute;left:0;bottom:58px}.mo .has2 .c{bottom:calc(70px + min(19vh,22vw))}.run2.num{font:italic 800 min(24vh,27vw)/.95 var(--big);color:var(--hi)}html:not(.mo) .run2 [aria-hidden]{display:none}
+.run>span,.run2:not(.num)>span{transform:skewX(-7deg)}
+.n small.x{font-size:.72em}
+/* 6 sale days */
+.sa .two{display:grid;gap:22px;width:100%}.sa .two .g{display:grid;gap:8px}.sa .two .g i{display:block;height:min(15vh,120px);width:var(--v);background:var(--fg);transform-origin:0 50%}.sa .two .g+.g i{background:var(--hi)}
+.sa .two .n{font-size:calc(var(--u)*11)}.sa .two .l{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.sa .lanes{display:grid;gap:14px;overflow:hidden}.mo .sa .lanes{position:absolute;inset:150px 0 64px;grid-auto-rows:1fr;gap:0}
+.sa .lane{display:flex;align-items:center;border-top:1px solid var(--ln);overflow:hidden}
+.sa .lane .mq{align-items:baseline;font:italic 800 min(11.4vh,13vw)/1 var(--big);letter-spacing:-.01em}.sa .lane .mq>span{padding-right:.9em}.sa .lane .mq em{font-style:inherit;color:var(--hi)}.sa .lane .mq small{font:700 .3em/1 var(--body);letter-spacing:0;margin-left:.6em;color:var(--dim)}
+.mo .sa .lt2{position:absolute;left:var(--px);right:var(--px);top:80px}
+.sa .fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*3) calc(var(--u)*5);width:100%}.sa .fx li{border-top:2px solid var(--fg);padding-top:14px;display:grid;gap:10px;align-content:start}.sa .fx .n{font-size:calc(var(--u)*10)}
+/* 7 shift */
+.sh .n0{font:600 clamp(20px,calc(var(--u)*2.6),36px)/1 var(--big);color:var(--hi)}
+.sh .ttl{display:grid;gap:12px}.mo .sh .ttl{position:absolute;left:var(--px);top:min(13vh,110px);width:44%}.mo .sh .ttl .e{position:absolute;left:0;top:0;width:max-content;display:grid;gap:14px;will-change:transform}
+.sh .z{font-size:calc(var(--u)*7.4)}
+.sh .race{position:relative;margin-top:30px}.mo .sh .race{position:absolute;right:var(--px);width:46%;top:min(13vh,110px);bottom:70px;margin:0}
+.sh .race li{display:grid;grid-template-columns:9.2em 1fr 3.4em;gap:12px;align-items:center;height:44px;font-weight:700;font-size:clamp(16px,calc(var(--u)*1.6),22px);white-space:nowrap}
+.mo .sh .race li{position:absolute;left:0;right:0;top:0;height:11.1%;will-change:transform}
+.sh .race i{display:block;height:62%;background:var(--fg);transform-origin:0 50%;border-radius:0 3px 3px 0}.sh .race li.on i{background:var(--hi)}.sh .race li.on{color:var(--hi)}.sh .race b{font:italic 800 1.5em/1 var(--big);text-align:right;font-variant-numeric:tabular-nums}
+.mo .sh .note{position:absolute;left:var(--px);bottom:78px;width:36%}
+/* 8 takeaways */
+.ta .z{font-size:calc(var(--u)*9)}.ta .z span span{display:inline-block}
+/* 9 end */
+.en .rows{overflow:hidden;margin:0 calc(var(--px)*-1)}.mo .en .rows{margin:0;position:absolute;left:0;right:0;top:86px}
+.en .rows .mq{font:italic 800 min(19vh,25vw)/.92 var(--big);letter-spacing:-.015em;text-transform:uppercase}.en .rows .mq:nth-child(2){color:#fff}
+.en .cr{font-size:16px;line-height:1.75;color:var(--k);max-width:46em;display:grid;grid-template-columns:auto 1fr;gap:2px 18px}.en .cr b{font-weight:700;white-space:nowrap}
+.mo .en .cr{position:absolute;left:var(--px);right:var(--px);bottom:72px}html:not(.mo) .en .cr{margin-top:32px}
 
-  .panel { border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(4px) saturate(1.2); -webkit-backdrop-filter: blur(4px) saturate(1.2); padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 16px; }
-  .panel .ph { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
-  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
-  .stats > div { padding: 16px 0 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .stats > div:nth-child(odd) { padding-right: 18px; }
-  .stats > div:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line); }
-  .k { font-family: var(--f-zh); font-size: 12.5px; letter-spacing: 0.14em; color: var(--muted); }
-  .v { font-family: var(--f-disp); font-weight: 300; font-size: clamp(1.8rem, 2.6vw, 2.5rem); line-height: 1; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-  .v small { font-family: var(--f-mono); font-size: 0.36em; letter-spacing: 0.1em; color: var(--muted); margin-right: 6px; vertical-align: 0.5em; }
-  .v.blue { color: var(--blue); }
+/* reduced motion: everything in plain flow, long words wrap */
+html:not(.mo) .ct li{white-space:normal}html:not(.mo) .ct li .z{font-size:clamp(34px,6vw,76px)}html:not(.mo) .ct li .n{font-size:clamp(48px,7vw,92px)}html:not(.mo) .ct li .r{flex-wrap:wrap}
+html:not(.mo) .run,html:not(.mo) .run2{width:auto;white-space:normal;font-size:clamp(30px,5vw,60px);margin-top:18px}html:not(.mo) .run2.num{font-size:clamp(48px,8vw,100px)}
+html:not(.mo) .run [aria-hidden]{display:none}html:not(.mo) .ou .n{font-size:min(20vw,220px)}html:not(.mo) .sa .step.lt{padding:32px 24px}
 
-  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .rows li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 5.2rem; align-items: center; gap: 4px 12px; padding: 11px 0; border-top: 1px solid var(--line); }
-  .rows .n { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); letter-spacing: 0.1em; }
-  .rows .t { font-family: var(--f-zh); font-size: 14px; font-weight: 400; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rows .a { font-family: var(--f-mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
-  .rows .b { grid-column: 2 / 4; height: 2px; position: relative; overflow: hidden; }
-  .rows .b i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--soft); transform-origin: left center; }
-  .rows li.pk .b i, .rows li.pk .a { background: var(--blue); color: var(--blue); }
-  .rows li.pk .a { background: none; }
-  .rows .part { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.06em; color: var(--blue); text-transform: uppercase; margin-left: 8px; }
-
-  html.snap, html.snap *, html.snap *::before, html.snap *::after { transition: none !important; }
-  .ch:not(.hero) .zh { font-family: var(--f-zh); font-weight: 400; font-size: clamp(1.05rem, 1.3vw, 1.2rem); letter-spacing: 0.08em; color: var(--ink); margin-top: -6px; }
-  /* price bands: items rise above the axis, money hangs below it */
-  .bf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-top: 6px; }
-  .bf .c { display: flex; flex-direction: column; min-width: 0; padding: 0 5px; }
-  .bf .up, .bf .dn { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-  .bf .up { height: 128px; justify-content: flex-end; }
-  .bf .dn { height: 104px; justify-content: flex-start; }
-  .bf i { display: block; height: var(--h); }
-  .bf .up i { background: linear-gradient(to top, var(--blue), rgba(79,124,255,0.3)); transform-origin: bottom; }
-  .bf .dn i { background: var(--muted); opacity: 0.55; transform-origin: top; }
-  .bf .c.hot .dn i { background: var(--ink); opacity: 1; }
-  .bf b { font-family: var(--f-mono); font-weight: 400; font-size: 12.5px; color: var(--soft); text-align: center; font-variant-numeric: tabular-nums; }
-  .bf .c.hot .dn b { color: var(--ink); }
-  .bf .lab { margin: 6px -5px; padding: 8px 0; border-top: 1px solid var(--soft); border-bottom: 1px solid var(--line); font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); text-align: center; white-space: nowrap; }
-  .bf .c.hot .lab { color: var(--ink); }
-  .legend i.s { background: var(--muted); }
-  .bf-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-  .bf-sum > div { padding: 14px 0 2px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .bf-sum > div + div { padding-left: 16px; border-left: 1px solid var(--line); }
-  .bf-sum .v2 { font-family: var(--f-disp); font-weight: 300; font-size: clamp(1.3rem, 1.7vw, 1.6rem); line-height: 1; white-space: nowrap; }
-  .bf-sum .v2 small { font-family: var(--f-zh); font-size: 12.5px; color: var(--muted); margin: 0 8px 0 3px; }
-  .bf-sum .v2 em { font-style: normal; color: var(--blue); }
-  .hist { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 10px; height: 180px; padding-top: 8px; }
-  .hist div { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 100%; min-width: 0; }
-  .hist i { display: block; height: var(--h); background: linear-gradient(to top, var(--blue), rgba(79,124,255,0.35)); transform-origin: bottom; }
-  .hist div.hot i { background: var(--ink); }
-  .hist span { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--muted); text-align: center; white-space: nowrap; }
-  .hist b { font-family: var(--f-mono); font-weight: 400; font-size: 12.5px; color: var(--soft); text-align: center; }
-  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
-  .legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 0; background: var(--blue); }
-  .legend i.w { background: var(--ink); }
-
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .card { border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(4px) saturate(1.2); -webkit-backdrop-filter: blur(4px) saturate(1.2); padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    .rank { color: var(--muted); }
-  .rank.r1 { color: var(--blue); }
-  .card .ph { display: flex; justify-content: space-between; gap: 12px; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.2em; color: var(--blue); text-transform: uppercase; }
-  .card .t { font-family: var(--f-zh); font-size: 14px; color: var(--ink); line-height: 1.5; }
-  .card .s { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); letter-spacing: 0.08em; }
-  .card .v { font-size: clamp(1.5rem, 2vw, 2rem); }
-  .card.wide { grid-column: 1 / -1; }
-
-  .fest .a { width: auto; }
-  .rows.fest li { grid-template-columns: 3.4rem minmax(0, 1fr) 4.2rem; }
-  .rows .t small { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted); margin-left: 8px; }
-  .rows li.base .b i { background: var(--muted); }
-  .eras { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 3.6rem); gap: 0 10px; font-family: var(--f-mono); font-size: 12.5px; }
-  .eras > span { padding: 10px 0; border-top: 1px solid var(--line); text-align: right; color: var(--soft); font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-  .eras > span.h { color: var(--muted); font-size: 12.5px; letter-spacing: 0.06em; border-top: 0; }
-  .eras > span.c { justify-content: flex-start; font-family: var(--f-zh); font-size: 13.5px; color: var(--ink); }
-  .eras > span.c em { font-style: normal; font-family: var(--f-mono); font-size: 12.5px; margin-left: 8px; }
-  .eras .up { color: var(--blue); } .eras .dn { color: var(--muted); }
-  .eras i { display: inline-block; width: 4px; height: calc(var(--h) * 0.9px + 1px); max-height: 26px; background: var(--muted); vertical-align: bottom; }
-  .eras .hi i { background: var(--blue); }
-  .eras .hi { color: var(--ink); }
-  .era-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .take { list-style: none; margin: 0; padding: 0; counter-reset: t; display: flex; flex-direction: column; }
-  .take li { counter-increment: t; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 6px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
-  .take li::before { content: counter(t, decimal-leading-zero); font-family: var(--f-mono); font-size: 12.5px; color: var(--blue); padding-top: 3px; }
-  .take b { font-family: var(--f-zh); font-weight: 500; font-size: 15px; color: var(--ink); }
-  .take p { grid-column: 2; margin: 0; font-family: var(--f-zh); font-weight: 300; font-size: 14px; line-height: 1.8; color: var(--soft); }
-  .take p em { font-style: normal; color: var(--blue); font-family: var(--f-mono); font-size: 12.5px; }
-  .tagline { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
-  .end { min-height: 150vh; padding-bottom: 30vh; }
-  .credits { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.06em; line-height: 2; color: var(--muted); }
-  .credits b { color: var(--soft); font-weight: 400; }
-
-  .flare { position: fixed; left: 0; top: 0; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax; z-index: 1; pointer-events: none; opacity: 0; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(220,232,255,0.9), rgba(79,124,255,0.35) 22%, rgba(79,124,255,0.08) 50%, transparent 72%); will-change: transform, opacity; }
-  .loading { position: fixed; right: calc(var(--gutter) + 5vw + 18px); top: 50%; z-index: 3; font-family: var(--f-mono); font-size: 12.5px; letter-spacing: 0.2em; color: var(--muted); transition: opacity 400ms ease; }
-  .loading.done { opacity: 0; }
-
-  @media (max-width: 760px) {
-    #gl { opacity: 0.4; }
-    .ch .col, .hero .col, .ch[data-name="Exploded"] .col { width: 100%; margin-left: 0; }
-    .rail, .hud .vline { display: none; }
-    .hud .coords { display: none; }
-    .ch { gap: 16vh; }
-    .hero .eyebrow span { display: block; margin: 8px 0 0; }
-    .eyebrow { font-size: 12.5px; letter-spacing: 0.2em; }
-    .eras { grid-template-columns: minmax(0, 1fr) repeat(3, 2.8rem); gap: 0 6px; font-size: 12.5px; }
-    .eras > span.c { flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font-size: 13px; }
-    .eras > span.c em { margin-left: 0; }
-    .loading { right: var(--gutter); top: auto; bottom: 70px; }
-    .rows .t { white-space: normal; line-height: 1.4; }
-    .rows .t small { display: block; margin: 2px 0 0; }
-    .bf .lab, .bf b, .card .s, .hist b, .hist span { font-size: 11px; letter-spacing: 0; }
-    .bf-sum .v2 small { margin: 0 5px 0 2px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .grain { animation: none; }
-  }
+@media (max-aspect-ratio:9/10){
+  :root{--u:min(1.75vw,1.02vh)}
+  .ti .h{font-size:min(22.4vw,20vh)}.to .n{font-size:29.5vw}.ou .n{font-size:27vw}
+  .ct li .z{font-size:min(34vw,19vh)}.ct li .n{font-size:min(36vw,20vh)}.ti .run{font-size:min(23vw,13vh)}.mo .ti .c{bottom:calc(70px + 26vw)}.run2{font-size:min(25vw,14vh)}.mo .has2 .c{bottom:calc(70px + 27vw)}.mo .ct .trk{gap:22vw;padding:0 var(--px)}
+  .mo .sm canvas{width:100%;height:46%;top:auto;bottom:56px}.mo .sm .c{right:var(--px);bottom:52%;top:76px}
+  .ye .yr{font-size:44vw}.mo .ye .yr{top:92px}.mo .ye .inf{top:calc(110px + 41vw);left:var(--px);right:var(--px);text-align:left;justify-items:start}.ye .inf .n{font-size:15vw}.mo .ye .bars{height:25vh}.ye .bars{gap:5px}
+  .sa .lane .mq{font-size:min(9.4vh,19vw)}.mo .sa .lanes{top:176px}
+  .sa .fx .n{font-size:calc(var(--u)*7)}.sm .z,.ta .z{font-size:min(12vw,7.4vh)}.sa .fx .p{font-size:16px;line-height:1.5}
+  .mo .sh .ttl{width:auto;right:var(--px);top:88px}.mo .sh .race{left:var(--px);width:auto;top:31%;bottom:150px}.mo .sh .note{width:auto;right:var(--px);bottom:62px}.sh .z{font-size:15vw}.sh .race li{grid-template-columns:8em 1fr 3em}
+  .en .rows .mq{font-size:min(13vh,31vw)}.en .cr{font-size:16px;line-height:1.5;gap:5px 14px}
+}
+/* phone on its side */
+@media (max-height:500px) and (min-aspect-ratio:9/10){
+  .mo .c{inset:58px var(--px) 44px;gap:8px}.ti .h{font-size:min(19vw,29vh)}.ti .run{font-size:12vh}.mo .ti .run{bottom:40px}.mo .ti .c{bottom:calc(44px + 15vh)}
+  .run2{font-size:13vh}.run2.num{font-size:17vh}.mo .run2{bottom:40px}.mo .has2 .c{bottom:calc(44px + 17vh)}.ou .has2 .n{font-size:42vh}.p{font-size:16px;line-height:1.45}
+  .ta .z{font-size:calc(var(--u)*7)}.sa .two{gap:8px}.sa .two .g i{height:9vh}.sa .two .n{font-size:calc(var(--u)*9)}.sa .step:first-child .z{font-size:calc(var(--u)*5.4)}
+  .sa .fx{gap:10px 40px}.sa .fx li{padding-top:6px;gap:2px}.sa .fx .n{font-size:calc(var(--u)*7)}.mo .sa .lt2{top:58px}.mo .sa .lanes{inset:92px 0 40px}
+  .mo .ye .yr{top:62px;font-size:min(29vw,50vh)}.mo .ye .inf{top:66px}.mo .ye .bars{bottom:40px;height:25vh}.mo .ct .bar{top:62px;height:6px}.mo .ct .ttl{top:74px}
+  .en .rows .mq{font-size:20vh}.mo .en .rows{top:56px}.mo .en .rows .mq:nth-child(3){display:none}.mo .en .cr{bottom:40px;line-height:1.45}
+}
 </style>
 
-<canvas id="gl" aria-hidden="true"></canvas>
-<div class="grain" id="grain" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
-<svg id="overlay" aria-hidden="true">
-  <g id="dimline" opacity="0" style="display:none">
-    <line id="dl" stroke="#4F7CFF" stroke-width="1"></line>
-    <line id="dl1" stroke="#4F7CFF" stroke-width="1"></line>
-    <line id="dl2" stroke="#4F7CFF" stroke-width="1"></line>
-    <text id="dt" class="dim" text-anchor="middle">← 980 MM →</text>
-  </g>
-  <g id="leaders" fill="none" stroke="#4F7CFF" stroke-width="1"></g>
-</svg>
-<div class="tags" id="tags" aria-hidden="true"></div>
-<div class="flare" id="flare" aria-hidden="true"></div>
-<div class="loading" id="loading">Loading model 000%</div>
-
-<div class="hud" aria-hidden="true">
-  <div class="vline"></div>
-  <div class="top"><span class="mark">Everything <i>I</i> Bought</span><span id="hud-ch">00 / 06</span></div>
-  <div class="rail" id="rail"></div>
-  <div class="bottom"><span class="coords" id="hud-xyz">ROT 000.0°   EXP 0.00   WIRE 0.00</span><span class="mid" id="hud-name">TAOBAO ORDER HISTORY</span><span id="hud-pct">SCROLL 000%</span></div>
+<div class="hud">
+  <div class="top"><span class="mark">Everything <i>I</i> Bought</span><span id="ch" aria-hidden="true"></span></div>
+  <nav class="bot" id="nav" aria-label="章節"></nav>
 </div>
 
-<main id="main">
-  <section class="ch hero" data-name="Index" aria-label="Everything I Bought">
-    <div class="col">
-      <div class="eyebrow" data-r>Taobao · Order History <span>2017.01 - 2026.09</span></div>
-      <h1 data-r>Everything<br><i>I</i> Bought.</h1>
-      <p class="zh" data-r><span class="who">Wei’s</span> 電商平台消費分析報告</p>
-      <div class="meta big" data-r><span><b class="blue"><small>NT$</small><span data-count="428904">428,904</span></b>Total</span><span><b><span data-count="732">732</span></b>Orders</span><span><b><span data-count="895">895</span></b>Items</span></div>
-    </div>
-  </section>
+<main id="main"><div class="stage" id="stage">
 
-  <section class="ch" data-theme="light" data-name="Overview" aria-label="總覽">
-    <div class="col">
-      <h2 data-r>One cart,<br><i>nine and a half</i> years.</h2>
-      <p class="zh" data-r>一台購物車，九年半</p>
-      <p class="lede" data-r>從 2017 年 1 月第一筆神牛閃光燈,到 2026 年 9 月的馬桶刷。全部倒進同一台購物車,總共是這些數字。</p>
-    </div>
-    <div class="col">
-      <div class="panel" data-r>
-        <div class="ph"><span>Totals</span><span>NT$ · rate 4.65</span></div>
-        <div class="stats">
-          <div data-r><span class="k">總消費</span><span class="v blue"><small>NT$</small><span data-count="428904">428,904</span></span></div>
-          <div data-r><span class="k">訂單</span><span class="v"><span data-count="732">732</span></span></div>
-          <div data-r><span class="k">品項</span><span class="v"><span data-count="895">895</span></span></div>
-          <div data-r><span class="k">平均每品項</span><span class="v"><small>NT$</small><span data-count="479">479</span></span></div>
-        </div>
-      </div>
-      <p class="lede" data-r>金額以 <em>1 CNY = 4.65 TWD</em> 換算,已排除 66 個「交易關閉」的品項。</p>
-    </div>
-  </section>
+<section class="sc ti" data-len=".55" data-name="網購報告"><div class="in">
+  <div class="c">
+    <h1 class="h"><span class="m"><span data-x="-1">Everything</span></span><span class="m"><span data-x="1"><em>I</em> bought.</span></span></h1>
+    <div class="sub"><b>Wei 的網購消費報告</b><span class="tag">2017.01 – 2026.09</span></div>
+  </div>
+  <div class="mq run" data-v="70" aria-hidden="true"><span>神牛閃光燈　／　電動滑板車　／　情侶對錶　／　指紋鎖　／　電薩克斯風　／　電子相框　／　腳踏車零件　／　馬桶刷　／　</span></div>
+</div></section>
 
-  <section class="ch" data-name="Exploded" aria-label="類別">
-    <div class="col">
-      <h2 data-r>Taken apart,<br><i>by category.</i></h2>
-      <p class="zh" data-r>拆開來看，每一層都是一個類別</p>
-      <p class="lede" data-r>把購物車拆成七個零件:前六大類各佔一個,其餘 11 類加起來是車架。<strong>光是前六類就佔了 66%</strong>。</p>
-    </div>
-    <div class="col">
-      <div class="catbar" id="catBar" data-r></div>
-      <ol class="rows" id="catRows"></ol>
-    </div>
-  </section>
+<section class="sc bl to" data-tr="circle" data-len="1.9" data-name="總覽"><div class="in">
+  <div class="step" data-in="up"><div class="c"><p class="z">九年半，總共花了</p><p class="n"><span data-n="428904">428,904</span></p><p class="p">新台幣。從 2017 年 1 月第一筆神牛閃光燈，到 2026 年 9 月的馬桶刷。</p></div></div>
+  <div class="step" data-in="slot"><div class="c"><p class="z">下了</p><p class="n"><span data-n="732">732</span><small>筆訂單</small></p></div></div>
+  <div class="step" data-in="slot"><div class="c"><p class="z">買了</p><p class="n"><span data-n="895">895</span><small>個品項</small></p></div></div>
+  <div class="step" data-in="zoom"><div class="c"><p class="z">平均每個品項</p><p class="n"><small>NT$</small><span data-n="479">479</span></p><p class="p">1 人民幣以新台幣 4.65 元換算，已排除 66 個交易關閉的品項。</p></div></div>
+</div></section>
 
-  <section class="ch" data-theme="light" data-name="Wireframe" aria-label="單價區間">
-    <div class="col">
-      <h2 data-r>Mostly <i>small</i> things.</h2>
-      <p class="zh" data-r>大多是小東西</p>
-      <p class="lede" data-r><strong>64% 的品項單價不到 NT$300</strong>,但真正把錢花掉的,是單價 NT$1,000-2,999 的那 72 件。</p>
-    </div>
-    <div class="col">
-      <div class="panel" data-r>
-        <div class="ph"><span>Unit price bands</span><span>NT$</span></div>
-        <div class="legend"><span><i></i>品項數 ↑</span><span><i class="s"></i>金額 ↓</span><span><i class="w"></i>花最多的一檔</span></div>
-        <div class="bf" id="hist"></div>
-        <div class="bf-sum">
-          <div><span class="k">單價 NT$300 以下</span><span class="v2">64%<small>品項</small><em>21%</em><small>金額</small></span></div>
-          <div><span class="k">單價 NT$1,000 以上</span><span class="v2">10%<small>品項</small><em>49%</em><small>金額</small></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="sc ct" data-tr="slant" data-len="2.9" data-name="類別"><div class="in">
+  <div class="bar" id="cbar" aria-hidden="true"></div>
+  <p class="tag ttl">錢花在哪裡：前六大類就佔了 66%</p>
+  <ol class="trk" id="trk"></ol>
+</div></section>
 
-  <section class="ch" data-name="Sections" aria-label="年度">
-    <div class="col">
-      <h2 data-r>Year by year,<br><i>layer by layer.</i></h2>
-      <p class="zh" data-r>一年一層</p>
-      <p class="lede" data-r>把購物車橫切成十層,每一層是一年。<strong>2018 年花最多</strong>(NT$72,572),<strong>2019 年買最多件</strong>(151 件)。</p>
-    </div>
-    <div class="col">
-      <ol class="rows" id="yearRows"></ol>
-    </div>
-  </section>
+<section class="sc lt sm" data-tr="blinds" data-len="1.4" data-name="單價"><div class="in">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div class="step" data-in="up"><div class="c"><p class="z">大多是小東西</p><div class="pr"><div><p class="n"><span data-n="64">64</span><small>%</small></p><span class="tag">的品項</span></div><div><p class="n"><span data-n="21">21</span><small>%</small></p><span class="tag">的金額</span></div></div><p class="p">單價<b>不到 NT$300</b> 的東西佔了六成多，花的錢只有兩成。每一點就是一個品項。</p></div></div>
+  <div class="step" data-in="lines"><div class="c"><p class="z">錢花在少數幾件</p><div class="pr"><div><p class="n"><span data-n="10">10</span><small>%</small></p><span class="tag">的品項</span></div><div><p class="n"><span data-n="49">49</span><small>%</small></p><span class="tag">的金額</span></div></div><p class="p">單價 <b>NT$1,000 以上</b>只有 87 件，卻花掉將近一半。其中 NT$1,000–2,999 那 72 件花最多，共 NT$111,410。</p></div></div>
+</div></section>
 
-  <section class="ch" data-name="Outliers" aria-label="特別的時刻">
-    <div class="col">
-      <h2 data-r>The <i>outliers.</i></h2>
-      <p class="zh" data-r>那些特別的時刻</p>
-    </div>
-    <div class="col">
-      <div class="cards">
-        <div class="card wide" data-r><span class="ph"><span>Most expensive item</span><span class="rank r1">1st</span></span><span class="v blue"><small>NT$</small><span data-count="15805">15,805</span></span><span class="t">九號電動滑板車 ES2</span><span class="s">2018.05.01 · 神行數碼專營店</span></div>
-        <div class="card" data-r><span class="ph"><span>Runner-up</span><span class="rank r2">2nd</span></span><span class="v"><small>NT$</small><span data-count="11490">11,490</span></span><span class="t">雅馬哈電薩克斯風 YDS150</span><span class="s">2025.01.08</span></div>
-        <div class="card" data-r><span class="ph"><span>Third</span><span class="rank">3rd</span></span><span class="v"><small>NT$</small><span data-count="9381">9,381</span></span><span class="t">bering 情侶對錶</span><span class="s">2018.06.20</span></div>
-      </div>
-    </div>
-    <div class="col">
-      <div class="cards">
-        <div class="card wide" data-r><span class="ph"><span>Peak month</span><span class="rank r1">1st</span></span><span class="v blue"><small>NT$</small><span data-count="20310">20,310</span></span><span class="t">2026 年 5 月</span><span class="s">單月最高 · 兩台 ARZOPA 電子相框就佔了 NT$9,052</span></div>
-        <div class="card" data-r><span class="ph"><span>No. 2 month</span><span class="rank r2">2nd</span></span><span class="v"><small>NT$</small><span data-count="16437">16,437</span></span><span class="t">2018 年 5 月</span><span class="s">滑板車那個月</span></div>
-        <div class="card" data-r><span class="ph"><span>No. 3 month</span><span class="rank">3rd</span></span><span class="v"><small>NT$</small><span data-count="16043">16,043</span></span><span class="t">2020 年 11 月</span><span class="s">飛利浦指紋鎖那個月</span></div>
-        <div class="card wide" data-r><span class="ph">Cheapest thing that counts</span><span class="t">「補差價專用」連結,買了 9,000 份,每份 ¥0.01</span><span class="s">2024.09.30 · 總共 ¥90,約 NT$419,每份只有 NT$0.05</span></div>
-      </div>
-    </div>
-  </section>
+<section class="sc ye" data-tr="push" data-len="2.6" data-name="年度"><div class="in">
+  <div class="yr" id="yr" aria-hidden="true"></div>
+  <div class="inf"><p class="n" id="ya"></p><p class="p" id="yt"></p></div>
+  <ol class="bars" id="ybars"></ol>
+</div></section>
 
-  <section class="ch" data-theme="light" data-name="Sale days" aria-label="大促">
-    <div class="col">
-      <h2 data-r>The calendar<br><i>made me do it.</i></h2>
-      <p class="zh" data-r>大促日期的影響</p>
-      <p class="lede" data-r>把每年的大促檔期加起來,只佔 <strong>18.6% 的日子</strong>,卻花掉了 <strong>38.6% 的錢</strong>(NT$165,831)。平常一天平均花 NT$122,下面是各檔期每天的倍數。</p>
-      <div class="ratio" data-r><div><span class="l">Sale days</span><span class="bar"><i style="--w:18.6%"></i></span><b><span data-count="18.6" data-dec="1">18.6</span>%</b></div><div class="hl"><span class="l">Spend</span><span class="bar"><i style="--w:38.6%"></i></span><b><span data-count="38.6" data-dec="1">38.6</span>%</b></div></div>
-    </div>
-    <div class="col">
-      <div class="panel" data-r>
-        <div class="ph"><span>Daily spend vs. normal</span><span>2017-2026</span></div>
-        <ol class="rows fest" id="festRows"></ol>
-      </div>
-    </div>
-    <div class="col">
-      <div class="cards">
-        <div class="card wide" data-r><span class="ph">11.11 當天</span><span class="v blue"><span data-count="10.7" data-dec="1">10.7</span><small style="margin:0 0 0 4px">×</small></span><span class="t">單日倍數最高。九年來這一天共買了 27 件、NT$11,776。</span><span class="s">2024、2025 年當天沒買,都在 10 月中預熱期先下單</span></div>
-        <div class="card" data-r><span class="ph">6 月</span><span class="v"><small>NT$</small><span data-count="72200">72,200</span></span><span class="t">一年裡花最多的月份,618 是真正的主檔期</span><span class="s">6/18 當天反而 0 筆</span></div>
-        <div class="card" data-r><span class="ph">9.18 當天</span><span class="v">0<small style="margin:0 0 0 6px">筆</small></span><span class="t">918 幾乎沒影響,真正有感的是 9.9(5.0×)</span><span class="s">520 也只有 1.4×</span></div>
-      </div>
-      <p class="lede" data-r>商品名稱裡還掛著「狂歡價」標籤的,就有 <strong>97 件、NT$67,267</strong>。</p>
-    </div>
-  </section>
+<section class="sc ou" data-tr="split" data-len="3" data-name="特別的時刻"><div class="in">
+  <div class="step bl has2" data-in="up"><div class="c"><p class="tag">最貴的一件，2018.05.01</p><p class="n"><small>NT$</small><span data-n="15805">15,805</span></p></div><div class="mq run2" data-v="190"><span>九號電動滑板車 ES2</span></div></div>
+  <div class="step lt has2" data-in="right"><div class="c"><p class="tag">第二名，2025.01.08</p><p class="n"><small>NT$</small><span data-n="11490">11,490</span></p></div><div class="mq run2" data-v="-190"><span>雅馬哈電薩克斯風 YDS150</span></div></div>
+  <div class="step dk has2" data-in="bottom"><div class="c"><p class="tag">第三名，2018.06.20</p><p class="n"><small>NT$</small><span data-n="9381">9,381</span></p></div><div class="mq run2" data-v="210"><span>bering 情侶對錶</span></div></div>
+  <div class="step bl" data-in="diag"><div class="c"><p class="tag">花最多的月份，2026 年 5 月</p><p class="n"><small>NT$</small><span data-n="20310">20,310</span></p><p class="p">兩台 ARZOPA 電子相框就佔了 NT$9,052。第二名是 2018 年 5 月的 NT$16,437，買滑板車那個月；第三名是 2020 年 11 月的 NT$16,043，買飛利浦指紋鎖那個月。</p></div></div>
+  <div class="step lt" data-in="iris"><div class="c"><p class="tag">最便宜的一筆，2024.09.30</p><p class="n"><span data-n="9000">9,000</span><small>份</small></p><p class="z">每份只要 NT$0.05</p><p class="p">「補差價專用」連結，每份 ¥0.01，買了 9,000 份，總共約 NT$419。</p></div></div>
+</div></section>
 
-  <section class="ch" data-name="Shift" aria-label="類別的變化">
-    <div class="col">
-      <h2 data-r>What I buy<br><i>has changed.</i></h2>
-      <p class="zh" data-r>買的東西正在改變</p>
-      <p class="lede" data-r>把九年切成三段,每段各類別佔當期花費的比例。<strong>同一個人,三段像三個不同的購物車。</strong></p>
-    </div>
-    <div class="col">
-      <div class="era-names" data-r>
-        <div class="card"><span class="ph">2017-19</span><span class="t">拍照與打扮</span><span class="s">NT$157,910</span></div>
-        <div class="card"><span class="ph">2020-22</span><span class="t">待在家裡</span><span class="s">NT$105,078</span></div>
-        <div class="card"><span class="ph">2023-26</span><span class="t">騎車出門</span><span class="s">NT$166,200</span></div>
-      </div>
-      <div class="panel slope" data-r>
-        <div class="ph"><span>Biggest shifts</span><span>%</span></div>
-        <svg id="slope" viewBox="0 0 350 236" role="img" aria-label="Share of spend by era, biggest shifts"></svg>
-      </div>
-      <div class="panel" data-r>
-        <div class="ph"><span>Share of spend by era</span><span>%</span></div>
-        <div class="eras" id="eras"></div>
-      </div>
-    </div>
-  </section>
+<section class="sc sa" data-tr="stairs" data-len="2.4" data-name="大促"><div class="in">
+  <div class="step" data-in="up"><div class="c"><p class="z">日曆叫我買的</p><div class="two">
+    <div class="g"><div class="l"><p class="n"><span data-n="18.6" data-d="1">18.6</span><small>%</small></p><span class="tag">的日子是大促檔期</span></div><i data-w style="--v:18.6%"></i></div>
+    <div class="g"><div class="l"><p class="n"><em><span data-n="38.6" data-d="1">38.6</span></em><small>%</small></p><span class="tag">的錢花在這些日子，NT$165,831</span></div><i data-w style="--v:38.6%"></i></div></div></div></div>
+  <div class="step" data-in="left" style="background:var(--bg)"><p class="p lt2">跑得越快，花得越快：每天花費是平常日（<b>NT$122</b>）的幾倍</p><div class="lanes" id="lanes"></div></div>
+  <div class="step lt" data-in="bottom" style="background:var(--bg);color:var(--fg)"><div class="c"><ul class="fx">
+    <li><p class="n"><em>10.7</em><small class="x">×</small></p><p class="p"><b>11.11 當天</b>，單日倍數最高。這一天共買 27 件、NT$11,776；2024、2025 年都提前在 10 月中下單。</p></li>
+    <li><p class="n"><small>NT$</small>72,200</p><p class="p"><b>6 月</b>是花最多的月份，618 才是主檔期，但 6/18 當天反而 0 筆。</p></li>
+    <li><p class="n">0<small>筆</small></p><p class="p"><b>9.18 當天</b>幾乎沒影響，有感的是 9.9（5.0×）。520 也只有 1.4×。</p></li>
+    <li><p class="n">97<small>件</small></p><p class="p">商品名稱還掛著<b>「狂歡價」</b>標籤，共 NT$67,267。</p></li></ul></div></div>
+</div></section>
 
-  <section class="ch end" data-name="Checkout" aria-label="結尾">
-    <div class="col">
-      <h2 data-r>So, what<br><i>happened?</i></h2>
-      <p class="zh" data-r>小結,以及幾個猜測</p>
-    </div>
-    <div class="col">
-      <ol class="take">
-        <li data-r><b>手機取代了相機</b><p>攝影器材從 <em>15.6%</em> 掉到 <em>1.9%</em>。可能是手機鏡頭已經夠用,也可能是器材早就買齊了。</p></li>
-        <li data-r><b>疫情那幾年,錢花在家裡</b><p>2020-22 居家收納從 9.3% 跳到 <em>22.1%</em>,3C、寵物、汽機車也都變多,和待在家的時間變長對得上。</p></li>
-        <li data-r><b>一個新嗜好,改寫整份清單</b><p>腳踏車從 <em>0.5%</em> 變成最大類 <em>26.5%</em>(67 件)。2023 年開始騎車,零件就一件一件進來。</p></li>
-        <li data-r><b>從「看起來」到「去做什麼」</b><p>眼鏡、飾品、包、衣服在前期佔 25%,後期剩 8%;取而代之的是騎車、樂器、編織這些需要動手的事。</p></li>
-        <li data-r><b>大促還是有用,只是越買越早</b><p>618 仍是每年最大的檔期;雙 11 從 10 月中預熱就開始下單,合計 <em>NT$58,694</em>,是第二大檔期。2024 年起 11/11 當天反而沒買。</p></li>
-        <li data-r><b>集運費幾乎消失</b><p>運費與集運從 <em>5.4%</em> 降到 <em>0.3%</em>,推測是改用電商平台直郵、包郵到台灣的服務。</p></li>
-      </ol>
-    </div>
-    <div class="col">
-      <h2 data-r>Every order,<br><i>accounted for.</i></h2>
-      <p class="credits" data-r>
-        <b>資料</b> 電商平台「已買到的寶貝」匯出,2017.01.31 - 2026.09.13<br>
-        <b>換算</b> 1 CNY = 4.65 TWD,不含交易關閉<br>
-        <b>大促</b> 520: 5/18-21 · 618: 6/1-20 · 99/918: 9/9-20 · 雙11: 10/15-11/13(含預熱) · 雙12: 12/10-13<br>
-        <b>模型</b> Blender 自製鋼線購物車,10 個零件<br>
-        <b>類別</b> 961 件商品逐一人工判讀,共 17 類
-      </p>
-    </div>
-  </section>
-</main>
+<section class="sc lt sh" data-tr="pushx" data-len="1.9" data-name="變化"><div class="in">
+  <div class="ttl" id="eras"></div>
+  <ol class="race" id="race"></ol>
+  <p class="p note">各類別佔當期花費的百分比。同一個人，三段像三台不同的購物車。</p>
+</div></section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+<section class="sc ta" data-tr="columns" data-len="3.2" data-name="小結"><div class="in" id="take"></div></section>
+
+<section class="sc bl en" data-tr="iris" data-len=".35" data-name="資料"><div class="in">
+  <div class="rows"><div class="mq" data-v="150"><span>Every order</span></div><div class="mq" data-v="-190"><span>accounted for.</span></div><div class="mq" data-v="170" aria-hidden="true"><span>NT$428,904</span></div></div>
+  <div class="cr"><b>資料</b><span>網購訂單匯出，2017.01.31 – 2026.09.13</span><b>換算</b><span>1 CNY = 4.65 TWD，不含交易關閉的品項</span><b>大促</b><span>520：5/18–21，618：6/1–20，99/918：9/9–20，雙 11：10/15–11/13（含預熱），雙 12：12/10–13</span><b>類別</b><span>961 件商品逐一人工判讀，共 17 類</span></div>
+</div></section>
+</div></main>
+
+<script>
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const MO = document.documentElement.classList.contains('mo'), money = n => n.toLocaleString('en-US');
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), out = t => 1 - (1 - t) ** 4, io = t => t < .5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4, mix = (a, b, t) => a + (b - a) * t;
+
+/* ---------- data ---------- */
+const SUM = 428904;
+const CATS = [['戶外與運動', 64216, 90], ['樂器與音響', 52431, 43], ['腳踏車與騎行', 46774, 72], ['居家收納與日用', 44397, 96], ['3C 與電腦周邊', 40249, 102], ['攝影與拍攝器材', 35807, 92], ['其餘 11 類', 145030 - 0, 400]];
+CATS[6][1] = SUM - CATS.slice(0, 6).reduce((s, c) => s + c[1], 0); CATS[6][2] = 895 - CATS.slice(0, 6).reduce((s, c) => s + c[2], 0);
+const YEARS = [['2017', 32909, 54], ['2018', 72572, 89], ['2019', 52523, 151], ['2020', 34787, 58], ['2021', 38670, 100], ['2022', 31666, 89], ['2023', 52502, 112], ['2024', 37551, 98], ['2025', 41783, 82], ['2026', 33941, 62]];
+const YNOTE = { 2017: '從 1 月底開始', 2018: '花最多的一年', 2019: '買最多件的一年', 2026: '到 9 月 13 日' };
+const BANDS = [[250, 24101], [319, 64088], [119, 47061], [120, 85569], [72, 111410], [15, 96675]];
+const FEST = [['6.18', '618 年中大促', 2.89, 70674], ['11.11', '雙 11，含預熱', 1.78, 58694], ['9.9', '99 到 918', 1.75, 23071], ['12.12', '雙 12', 1.49, 6540], ['5.20', '520', 1.4, 6852], ['—', '平常日', 1, 0]];
+const ERAS = [['2017–19', '拍照與打扮', 157910], ['2020–22', '待在家裡', 105078], ['2023–26', '騎車出門', 166200]];
+const SHARE = [['腳踏車與騎行', .5, 1.9, 26.5], ['居家收納與日用', 9.3, 22.1, 3.9], ['攝影與拍攝器材', 15.6, 7.7, 1.9], ['眼鏡飾品與包袋', 15.7, 3.7, 3.4], ['樂器與音響', 13, 5.2, 15.9], ['3C 與電腦周邊', 3.9, 12.7, 12.5], ['戶外與運動', 14.4, 14.9, 15.5], ['集運與運費', 5.4, 2.3, .3], ['編織手作', 0, 0, 3.5]];
+const TAKE = [['手機', '取代了相機', '攝影器材從 <b>15.6%</b> 掉到 <b>1.9%</b>。可能是手機鏡頭已經夠用，也可能是器材早就買齊了。', '15.6% → 1.9%'],
+  ['疫情那幾年，', '錢花在家裡', '2020–22 居家收納從 9.3% 跳到 <b>22.1%</b>，3C、寵物、汽機車也都變多，和待在家的時間變長對得上。', '9.3% → 22.1%'],
+  ['一個新嗜好，', '改寫整份清單', '腳踏車從 <b>0.5%</b> 變成最大類 <b>26.5%</b>（67 件）。2023 年開始騎車，零件就一件一件進來。', '0.5% → 26.5%'],
+  ['從「看起來」', '到「去做什麼」', '眼鏡、飾品、包、衣服在前期佔 <b>25%</b>，後期剩 <b>8%</b>；取而代之的是騎車、樂器、編織這些需要動手的事。', '25% → 8%'],
+  ['大促有用，', '只是越買越早', '618 是每年最大的檔期。雙 11 從 10 月中預熱就開始下單，合計 <b>NT$58,694</b>，排第二。2024 年起 11/11 當天反而沒買。', '6.18 / 11.11 /'],
+  ['集運費', '幾乎消失', '運費與集運從 <b>5.4%</b> 降到 <b>0.3%</b>，推測是改用直送台灣的配送。', '5.4% → 0.3%']];
+
+/* ---------- content built from the data ---------- */
+$('#cbar').innerHTML = CATS.map(c => `<i style="--f:${c[1]}"></i>`).join('');
+$('#trk').innerHTML = CATS.map(c => `<li><p class="z">${c[0]}</p><div class="r"><p class="n">${(c[1] / SUM * 100).toFixed(1)}<small>%</small></p><p class="p"><b>NT$${money(c[1])}</b>　${c[2]} 件</p></div></li>`).join('');
+const yMax = 72572; $('#ybars').innerHTML = YEARS.map(y => `<li style="--v:${(y[1] / yMax).toFixed(3)}" aria-label="${y[0]} 年 NT$${money(y[1])}，${y[2]} 件"><i></i>${MO ? "’" + y[0].slice(2) : y[0]}</li>`).join('');
+$('#yr').innerHTML = [0, 1, 2, 3].map(() => `<s><span>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<b>${d}</b>`).join('')}</span></s>`).join('');
+$('#lanes').innerHTML = FEST.map((f, i) => `<div class="lane"><div class="mq" data-v="${(f[2] * f[2] * 95 * (i % 2 ? -1 : 1)).toFixed(0)}"><span>${f[0] === '—' ? '' : f[0] + ' '}<em>${f[2].toFixed(1)}×</em><small>${f[1]}${f[3] ? '　NT$' + money(f[3]) : ''}</small></span></div></div>`).join('');
+$('#eras').innerHTML = ERAS.map(e => `<div class="e"><span class="n0">${e[0]}　NT$${money(e[2])}</span><p class="z">${e[1]}</p></div>`).join('');
+$('#race').innerHTML = SHARE.map(s => `<li><span>${s[0]}</span><i></i><b></b></li>`).join('');
+$('#take').innerHTML = TAKE.map((t, i) => `<div class="step has2" data-in="lines"><div class="c"><h2 class="z"><span class="m"><span>${t[0]}</span></span><span class="m"><span>${t[1]}</span></span></h2><p class="p">${t[2]}</p></div><div class="mq run2 num" data-v="${i % 2 ? -230 : 230}" aria-hidden="true"><span>${t[3]}</span></div></div>`).join('');
+
+/* running lines: repeat until they overfill the screen */
+const MQ = $$('.mq').map(el => { const one = el.innerHTML; return { el, one, v: +el.dataset.v, x: 0, w: 0, sc: el.closest('.sc') }; });
+const fillMQ = () => MQ.forEach(m => { m.el.innerHTML = m.one; m.w = m.el.firstElementChild.offsetWidth || 1; const n = Math.ceil(innerWidth / m.w) + 1; m.el.innerHTML = m.one + m.one.replace('<span', '<span aria-hidden="true"').repeat(n); });
+
+const race = (() => { const li = $$('#race li'), bar = li.map(l => l.children[1]), num = li.map(l => l.children[2]), max = 27;
+  const rank = [1, 2, 3].map(k => { const o = SHARE.map((s, i) => i).sort((a, b) => SHARE[b][k] - SHARE[a][k]), r = []; o.forEach((i, n) => r[i] = n); return r; });
+  return f => { const a = Math.min(1, Math.floor(f)), t = io(cl(f - a)); SHARE.forEach((s, i) => { const v = mix(s[a + 1], s[a + 2], t), y = mix(rank[a][i], rank[a + 1][i], t); if (MO) li[i].style.transform = `translateY(${y * 100}%)`; else li[i].style.order = rank[2][i]; bar[i].style.transform = `scaleX(${v / max})`; num[i].textContent = v.toFixed(1); li[i].classList.toggle('on', y < .5); }); }; })();
+let yi = -1; const setYear = i => { if (i === yi) return; yi = i; const y = YEARS[i]; $('#ya').innerHTML = `<small>NT$</small>${money(y[1])}`; $('#yt').innerHTML = `<b>${y[2]} 件</b>${YNOTE[y[0]] ? '，' + YNOTE[y[0]] : ''}`; $$('#ybars li').forEach((l, k) => l.classList.toggle('on', k === i)); };
+
+if (!MO) { fillMQ(); $('#race').style.display = 'grid'; race(2); setYear(1); $$('#yr span').forEach((s, k) => s.style.transform = `translateY(${-'2018'[k] * 10}%)`); $('#ch').textContent = '2017–2026'; }
+else {
+/* ---------- timeline ---------- */
+const TR = .75, stage = $('#stage'), main = $('#main');
+const SC = $$('.sc').map(el => ({ el, in: el.querySelector('.in'), len: +el.dataset.len, tr: el.dataset.tr, name: el.dataset.name, steps: $$('.step', el).map(s => ({ el: s, kind: s.dataset.in, nums: $$('[data-n]', s).map(n => ({ n, v: +n.dataset.n, d: +(n.dataset.d || 0) })), bars: $$('[data-w]', s), rise: $$('.c > *', s), lines: $$('.m>span', s), run: s.querySelector('.num') })) }));
+let at = 0; SC.forEach((s, i) => { s.t0 = at; s.T = i ? TR : 0; at += s.T + s.len; }); const TOTAL = at;
+let U = 1, W = 1, H = 1, dots;
+const nav = $('#nav'); nav.innerHTML = SC.map(s => `<button type="button" style="--f:${s.len + s.T}" aria-label="${s.name}"></button>`).join('');
+const btn = [...nav.children]; btn.forEach((b, i) => b.onclick = () => scrollTo({ top: (SC[i].t0 + SC[i].T + .02) * U, behavior: 'smooth' }));
+
+const pct = v => (v * 100).toFixed(2) + '%';
+/* how each scene arrives over the one before it: clip shapes the newcomer, prev moves the old one */
+const ENTER = {
+  circle: (e, s, p) => { s.el.style.clipPath = `circle(${(e * 78).toFixed(2)}vmax at ${W < H ? '20% 52%' : '9% 62%'})`; p.in.style.transform = `scale(${1 + e * .5})`; },
+  slant: (e, s) => { const x = 130 - e * 160; s.el.style.clipPath = `polygon(${x + 26}% 0,101% 0,101% 101%,${x}% 101%)`; s.in.style.transform = `translateX(${(1 - e) * 26}%)`; },
+  blinds: (e, s) => { const g = `repeating-linear-gradient(90deg,#000 0 ${(e * 12.6).toFixed(3)}vw,transparent 0 12.5vw)`; s.el.style.webkitMaskImage = s.el.style.maskImage = e < 1 ? g : 'none'; },
+  push: (e, s, p) => { s.el.style.transform = `translateY(${pct(1 - e)})`; p.in.style.transform = `translateY(${pct(-e * .6)})`; },
+  split: (e, s) => { s.el.style.clipPath = `inset(${(1 - e) * 50}% 0)`; },
+  stairs: (e, s) => { const n = 6; let a = '0 0'; for (let i = 0; i < n; i++) { const h = cl(e * 1.7 - i * .14) * 101; a += `,${i / n * 100}% ${h}%,${(i + 1) / n * 100}% ${h}%`; } s.el.style.clipPath = `polygon(${a},100% 0)`; },
+  pushx: (e, s, p) => { s.el.style.transform = `translateX(${pct(1 - e)})`; p.in.style.transform = `translateX(${pct(-e * .5)})`; },
+  columns: (e, s) => { const n = 5; let a = '0 101%'; for (let i = 0; i < n; i++) { const h = 101 - cl(e * 1.7 - Math.abs(i - 2) * .3) * 101; a += `,${i / n * 100}% ${h}%,${(i + 1) / n * 100}% ${h}%`; } s.el.style.clipPath = `polygon(${a},100% 101%)`; },
+  iris: (e, s, p) => { s.el.style.clipPath = `inset(${(1 - e) * 46}% ${(1 - e) * 46}% round ${(1 - e) * 60}px)`; p.in.style.transform = `scale(${1 - e * .12})`; }
+};
+/* how each step takes over inside a scene */
+const STEP = {
+  up: () => { }, zoom: (t, s) => { s.el.style.transform = `scale(${mix(.55, 1, t)})`; s.el.style.opacity = cl(t * 1.6); }, lines: () => { },
+  slot: (t, s) => { s.el.style.transform = `translateY(${pct(1 - t)})`; },
+  right: (t, s) => { s.el.style.transform = `translateX(${pct(1 - t)})`; }, left: (t, s) => { s.el.style.transform = `translateX(${pct(t - 1)})`; }, bottom: (t, s) => { s.el.style.transform = `translateY(${pct(1 - t)})`; },
+  diag: (t, s) => { const x = t * 230; s.el.style.clipPath = `polygon(0 0,${x}% 0,${x - 130}% 100%,0 100%)`; },
+  iris: (t, s) => { s.el.style.clipPath = `circle(${t * 75}vmax at 50% 50%)`; }
+};
+const LEAVE = { slot: (x, s) => s.el.style.transform = `translateY(${pct(-x)})`, zoom: (x, s) => { s.el.style.transform = `scale(${1 + x * .9})`; s.el.style.opacity = cl(1 - x * 1.7); }, left: (x, s) => s.el.style.transform = `translateX(${pct(x * .5)})`, right: (x, s) => s.el.style.transform = `translateX(${pct(-x * .4)})` };
+
+function steps(s, e, p) {
+  const n = s.steps.length, f = p * n;
+  s.steps.forEach((st, j) => {
+    const raw = j ? cl((f - (j - .42)) / .42) : cl((e - .35) / .65), nx = j < n - 1 ? cl((f - (j + .58)) / .42) : 0;
+    const on = raw > 0 && nx < 1; if (st.on !== on) { st.on = on; st.el.style.visibility = on ? 'inherit' : 'hidden'; } if (!on) { st.k = -1; return; }
+    const key = raw * 2 + nx; if (st.k === key) return; st.k = key;
+    const t = j ? io(raw) : 1;
+    if (j) STEP[st.kind](t, st);
+    if (nx) { const L = LEAVE[s.steps[j + 1].kind]; if (L) L(io(nx), st); else if (s.steps[j + 1].kind === 'lines') st.el.style.opacity = cl(1 - nx * 2.6); } else if (!j) { st.el.style.transform = 'none'; st.el.style.opacity = 1; } else if (st.kind === 'lines') st.el.style.opacity = 1;
+    const c = st.kind === 'lines' && j ? cl((raw - .35) / .65) : raw;
+    st.nums.forEach(m => m.n.textContent = (m.v * out(cl(c * 1.15))).toLocaleString('en-US', { minimumFractionDigits: m.d, maximumFractionDigits: m.d }));
+    if (st.run) st.run.style.opacity = cl(c * 3);
+    st.bars.forEach(b => b.style.transform = `scaleX(${out(c)})`);
+    if (st.lines.length) st.lines.forEach((l, k) => l.style.transform = `translate(${(1 - out(cl(c * 1.5 - k * .25))) * (k ? 60 : -60)}%,${(1 - out(cl(c * 1.5 - k * .25))) * 105}%)`);
+    st.rise.forEach((r, k) => { const a = out(cl(c * 1.6 - k * .2)); if (!r.querySelector('.m')) { r.style.translate = `0 ${((1 - a) * 9).toFixed(2)}vh`; r.style.opacity = a; } });
+  });
+}
+
+/* 895 dots, one per item; the second state sizes each by what its price band cost */
+function dotsInit() { const c = $('#dots'), d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  const pad = W < H ? 24 : 90, bw = w - (W < H ? 48 : 70), bh = h - pad * 2, cell = Math.sqrt(bw * bh / 895) * .985, cols = Math.floor(bw / cell), P = [], order = [...Array(895).keys()]; let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let i = 894; i; i--) { const j = Math.floor(rnd() * (i + 1));[order[i], order[j]] = [order[j], order[i]]; }
+  let k = 0; BANDS.forEach((b, bi) => { for (let i = 0; i < b[0]; i++) { const q = order[k++]; P.push({ x: (q % cols + .5) * cell + (W < H ? 24 : 0), y: pad + (Math.floor(q / cols) + .5) * cell, b: bi, r: cell * .42 * Math.sqrt(b[1] / b[0] / 479), s: rnd() }); } });
+  dots = { g, w, h, P, r: cell * .32, last: '' }; }
+function drawDots(e, t, time) { if (!dots) dotsInit(); const { g, w, h, P, r } = dots, key = e >= 1 && (t === 0 || t === 1) ? t + '' : ''; if (key && key === dots.last) return; dots.last = key; g.clearRect(0, 0, w, h);
+  for (const o of P) { const a = out(cl(e * 2 - o.s)), big = o.b > 3, lo = o.b < 2; g.globalAlpha = mix(lo ? 1 : .18, big ? 1 : .16, t); g.fillStyle = t < .5 ? (lo ? '#0a0a0f' : '#0a0a0f') : big ? '#2f5bea' : '#0a0a0f'; g.beginPath(); g.arc(o.x, o.y + (1 - a) * -h * .4, Math.max(.6, mix(r, o.r, t) * a), 0, 7); g.fill(); } g.globalAlpha = 1; }
+
+const trk = $('#trk'), cbar = [...$('#cbar').children], yr = $$('#yr span'), yb = $$('#ybars i'), era = $$('#eras .e'), hx = $$('.ti [data-x]'); let yh = 1, trkW = 0, trkC = [];
+const OWN = [
+  (s, e, p, x) => hx.forEach(h => h.style.transform = `translateX(${(p * 7 + x * 60) * h.dataset.x}%)`), null,
+  (s, e, p) => { const X = trkW * io2(p); trk.style.transform = `translateX(${-X}px)`; let b = 0, bd = 1e9; trkC.forEach((c, i) => { const d = Math.abs(c - X - W / 2); if (d < bd) { bd = d; b = i; } }); cbar.forEach((c, i) => c.classList.toggle('on', i === b)); },
+  (s, e, p) => drawDots(cl((e - .3) / .7), io(cl((p * 2 - .58) / .42))),
+  (s, e, p) => { const f = cl(p * 1.04) * 9, i = Math.round(f); setYear(i); const lo = Math.floor(f), t = io(cl((f - lo - .2) / .6)), a = YEARS[lo][0], b = YEARS[Math.min(9, lo + 1)][0]; yr.forEach((q, k) => q.style.transform = `translateY(${-mix(+a[k], +b[k], t) * yh}px)`); yb.forEach((q, k) => q.style.transform = `scaleY(${out(cl(e * 2.2 - .5 - k * .08))})`); },
+  null, null,
+  (s, e, p) => { const f = cl(p * 2.3 - .15, 0, 2), a = Math.min(1, Math.floor(f)), t = io(cl((f - a - .1) / .8)); race(a + cl((f - a - .1) / .8)); era.forEach((q, k) => { const d = k - (a + t); q.style.transform = `translateY(${d * 60}%) scale(${1 - Math.min(1, Math.abs(d)) * .12})`; q.style.opacity = cl(1 - Math.abs(d) * 2.1); q.style.transformOrigin = '0 50%'; }); }
+];
+const io2 = t => mix(t, t * t * (3 - 2 * t), .5);
+const DARK = ['#f2f0ea', '#0a0a0f'];
+
+let y = 0, ty = 0, last = 0, vel = 0, cur = -1, ink = '';
+function size() { W = innerWidth; stage.style.height = ''; H = stage.clientHeight; U = Math.min(H, 1000); main.style.height = TOTAL * U + H + 'px'; fillMQ(); trk.style.transform = 'none'; const bx = [...trk.children].map(l => l.getBoundingClientRect()), l0 = trk.getBoundingClientRect().left; trkC = bx.map(b => b.left - l0 + b.width / 2); trkW = trk.scrollWidth - W; yh = yr[0].offsetHeight / 10; dots = null; SC.forEach(s => { s.key = ''; s.steps.forEach(t => t.k = -1); }); }
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; ty = scrollY / U; const y0 = y; y = Math.abs(ty - y) < .0004 ? ty : y + (ty - y) * (1 - Math.exp(-dt * 11)); vel += ((y - y0) / dt - vel) * .15;
+  SC.forEach((s, i) => { const nx = SC[i + 1], raw = s.T ? cl((y - s.t0) / s.T) : 1, x = nx ? cl((y - nx.t0) / nx.T) : 0, on = raw > 0 && x < 1;
+    if (s.on !== on) { s.on = on; s.el.style.visibility = on ? 'visible' : 'hidden'; if (!on) s.key = ''; } if (!on) return;
+    const p = cl((y - s.t0 - s.T) / s.len), key = raw + '|' + p + '|' + x; if (key === s.key && !(i === 3 && raw < 1)) return; s.key = key;
+    if (i && !x) s.in.style.transform = 'none';
+    if (i) { if (raw < 1) ENTER[s.tr](io(raw), s, SC[i - 1]); else if (!s.full) { s.el.style.clipPath = 'none'; s.el.style.transform = 'none'; s.el.style.webkitMaskImage = s.el.style.maskImage = 'none'; s.in.style.transform = 'none'; } s.full = raw === 1; } else if (!x) s.in.style.transform = 'none';
+    if (s.steps.length) steps(s, raw, p); if (OWN[i]) OWN[i](s, raw, p, io(x));
+    btn[i].style.setProperty('--v', pct(cl((y - s.t0) / (s.T + s.len)))); });
+  let c = 0; SC.forEach((s, i) => { if (y >= s.t0 + s.T * .5) c = i; }); if (c !== cur) { cur = c; btn.forEach((b, i) => b.style.setProperty('--v', i < c ? '100%' : i > c ? '0%' : b.style.getPropertyValue('--v'))); $('#ch').textContent = SC[c].name; }
+  /* the page furniture takes its colour from whatever is on screen */
+  const S = SC[c]; let el = S.el; S.steps.forEach(t => { if (t.on && /\b(lt|bl|dk)\b/.test(t.el.className) && t.k >= 1) el = t.el; }); const k = /\b(lt|bl)\b/.test(el.className) ? DARK[1] : DARK[0]; if (k !== ink) { ink = k; $('.hud').style.setProperty('--ink', k); }
+  MQ.forEach(m => { if (m.sc.style.visibility !== 'visible') return; m.x += m.v * (1 + Math.min(4, Math.abs(vel) * 1.6)) * dt; const q = ((m.x % m.w) + m.w) % m.w; m.el.style.transform = `translate3d(${-q}px,0,0)`; });
+  requestAnimationFrame(frame);
+}
+size(); y = scrollY / U; let rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 140 && matchMedia('(pointer:coarse)').matches) return; rw = innerWidth; rh = innerHeight; const k = scrollY / U; size(); scrollTo(0, k * U); y = k; });
+let ft; document.fonts.ready.then(size); document.fonts.addEventListener('loadingdone', () => { clearTimeout(ft); ft = setTimeout(size, 200); });
+requestAnimationFrame(frame);
+}
 </script>
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pad = (n, l = 2) => String(n).padStart(l, '0');
-const money = n => n.toLocaleString('en-US');
-
-// ---------- data ----------
-const EN = ['Outdoor & Sports', 'Music & Audio', 'Cycling', 'Home & Storage', 'Tech & Computing', 'Photo & Video Gear'];
-const CATS = [
-  ['戶外與運動', 64216, 90], ['樂器與音響', 52431, 43], ['腳踏車與騎行', 46774, 72],
-  ['居家收納與日用', 44397, 96], ['3C 與電腦周邊', 40249, 102], ['攝影與拍攝器材', 35807, 92],
-  ['眼鏡飾品與包袋', 34405, 68], ['服飾鞋帽', 29302, 57], ['廚房衛浴清潔', 19475, 85],
-  ['寵物用品', 15882, 40], ['集運與運費', 10872, 25], ['汽機車用品', 10261, 28],
-  ['玩具與收藏', 8403, 32], ['編織手作', 5837, 10], ['保健與個人護理', 5132, 24],
-  ['五金與工具電料', 3740, 25], ['其他', 1585, 6]
-];
-const SUM = CATS.reduce((s, c) => s + c[1], 0);
-const REST = CATS.slice(6).reduce((s, c) => s + c[1], 0);
-const YEARS = [['2017', 32909, 54], ['2018', 72572, 89], ['2019', 52523, 151], ['2020', 34787, 58], ['2021', 38670, 100],
-  ['2022', 31666, 89], ['2023', 52502, 112], ['2024', 37551, 98], ['2025', 41783, 82], ['2026', 33941, 62]];
-const BANDS = [['0-99', 250, 24101], ['100-299', 319, 64088], ['300-499', 119, 47061], ['500-999', 120, 85569], ['1K-3K', 72, 111410], ['3K+', 15, 96675]];
-// exploded parts → category (index into CATS, -1 = the other 11)
-const PARTS = [
-  { name: 'Rim', cat: 0, part: 'Rim', off: [0, 0.56, 0], a: [0.3, 0.98, 0.27], d: [1, -1] },
-  { name: 'Basket', cat: 1, part: 'Basket', off: [0, 0.36, 0], a: [0.36, 0.7, 0.25], d: [1, 0.2] },
-  { name: 'Handle', cat: 2, part: 'Handle', off: [-0.24, 0.5, 0], a: [-0.56, 1.09, 0.2], d: [-1, -1] },
-  { name: 'Seat', cat: 3, part: 'Child seat', off: [-0.28, 0.26, 0], a: [-0.405, 0.86, 0.15], d: [-1, 0.3] },
-  { name: 'Tray', cat: 4, part: 'Tray', off: [0.08, 0.12, 0], a: [0.22, 0.2, 0.2], d: [1, 0.6] },
-  { name: 'Wheels', cat: 5, part: 'Casters', off: [0, 0, 0], a: [0.315, 0.05, 0.25], d: [1, 1] },
-  { name: 'Frame', cat: -1, part: 'Frame', off: [0, 0, 0], a: [-0.405, 0.3, 0.247], d: [-1, 1] }
-];
-const FOLLOW = { Grip: 'Handle', Plate: 'Handle' };
-
-const FEST = [
-  ['6.18', '618 年中大促', '6/1-20', 2.89, 70674],
-  ['11.11', '雙 11 含預熱', '10/15-11/13', 1.78, 58694],
-  ['9.9', '99 / 918', '9/9-20', 1.75, 23071],
-  ['12.12', '雙 12', '12/10-13', 1.49, 6540],
-  ['5.20', '520', '5/18-21', 1.4, 6852]
-];
-const ERAS = [ // category, 2017-19, 2020-22, 2023-26 (% of that era's spend)
-  ['腳踏車與騎行', 0.5, 1.9, 26.5], ['居家收納與日用', 9.3, 22.1, 3.9], ['攝影與拍攝器材', 15.6, 7.7, 1.9],
-  ['眼鏡飾品與包袋', 15.7, 3.7, 3.4], ['樂器與音響', 13.0, 5.2, 15.9], ['3C 與電腦周邊', 3.9, 12.7, 12.5],
-  ['戶外與運動', 14.4, 14.9, 15.5], ['集運與運費', 5.4, 2.3, 0.3], ['編織手作', 0, 0, 3.5]
-];
-
-// category rows
-$('#catRows').innerHTML = CATS.slice(0, 6).map((c, i) => {
-  return `<li data-r><span class="n">${pad(i + 1)}</span><span class="t">${c[0]}<span class="part">${EN[i]}</span></span><span class="a">${(c[1] / SUM * 100).toFixed(1)}%</span><span class="b"><i style="--w:${(c[1] / CATS[0][1] * 100).toFixed(1)}%"></i></span></li>`;
-}).join('') + `<li data-r><span class="n">··</span><span class="t">其餘 11 類<span class="part">Everything else</span></span><span class="a">${(REST / SUM * 100).toFixed(1)}%</span><span class="b"><i style="--w:0%"></i></span></li>`;
-const yMax = Math.max(...YEARS.map(y => y[1]));
-$('#yearRows').innerHTML = YEARS.map(y =>
-  `<li data-r class="${y[1] === yMax ? 'pk' : ''}"><span class="n">'${y[0].slice(2)}</span><span class="t">${y[0]} · ${y[2]} 件</span><span class="a">${money(y[1])}</span><span class="b"><i style="--w:${(y[1] / yMax * 100).toFixed(1)}%"></i></span></li>`).join('');
-$('#festRows').innerHTML = FEST.map((f, i) =>
-  `<li data-r class="${i === 0 ? 'pk' : ''}"><span class="n">${f[0]}</span><span class="t">${f[1]}<small>${f[2]} · NT$${money(f[4])}</small></span><span class="a">${f[3].toFixed(1)}×</span><span class="b"><i style="--w:${(f[3] / 3 * 100).toFixed(1)}%"></i></span></li>`).join('') +
-  `<li data-r class="base"><span class="n">··</span><span class="t">平常日<small>NT$122 / 天</small></span><span class="a">1.0×</span><span class="b"><i style="--w:${(100 / 3).toFixed(1)}%"></i></span></li>`;
-$('#eras').innerHTML = `<span class="h" style="justify-content:flex-start">Category</span><span class="h">17-19</span><span class="h">20-22</span><span class="h">23-26</span>` +
-  ERAS.map(e => {
-    const hi = Math.max(e[1], e[2], e[3]), d = e[3] - e[1];
-    return `<span class="c">${e[0]}<em class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}</em></span>` +
-      [e[1], e[2], e[3]].map(v => `<span class="${v === hi ? 'hi' : ''}">${v.toFixed(1)}<i style="--h:${v}"></i></span>`).join('');
-  }).join('');
-// category share bar (top six + the rest), same order as the rows
-const segW = v => `calc(${(v / SUM * 100).toFixed(2)}% - 2px)`;
-$('#catBar').innerHTML = `<div class="seg">` + CATS.slice(0, 6).map((c, i) => `<i style="--w:${segW(c[1])};--o:${(1 - i * 0.13).toFixed(2)}"></i>`).join('') +
-  `<i class="rest" style="--w:${segW(REST)}"></i></div><div class="lbl">` +
-  CATS.slice(0, 6).map((c, i) => `<span style="--w:${segW(c[1])}">${pad(i + 1)}</span>`).join('') +
-  `<span style="--w:${segW(REST)}">··</span></div>`;
-// slope chart: four categories that moved most across the three eras
-(() => {
-  const pick = ['腳踏車與騎行', '居家收納與日用', '3C 與電腦周邊', '攝影與拍攝器材'];
-  const X = [34, 118, 202], top = 18, bot = 200, y = v => bot - v / 28 * (bot - top);
-  // label positions pushed apart so close values never overlap
-  const spread = vals => { const o = vals.map((v, i) => ({ i, y: y(v) })).sort((a, b) => a.y - b.y); for (let k = 1; k < o.length; k++) o[k].y = Math.max(o[k].y, o[k - 1].y + 14); const r = []; o.forEach(q => r[q.i] = q.y); return r; };
-  const rows = pick.map(n => ERAS.find(r => r[0] === n)), Ls = spread(rows.map(e => e[1])), Le = spread(rows.map(e => e[3]));
-  let h = X.map((x, i) => `<line class="ax" x1="${x}" x2="${x}" y1="${top - 6}" y2="${bot}"/><text x="${x}" y="${bot + 22}" text-anchor="middle">${['17-19', '20-22', '23-26'][i]}</text>`).join('');
-  pick.forEach((n, k) => {
-    const e = rows[k], v = [e[1], e[2], e[3]], c = k === 0 ? ' hl' : '';
-    h += `<polyline class="ln${c}" points="${v.map((d, i) => `${X[i]},${y(d).toFixed(1)}`).join(' ')}"/>`;
-    h += v.map((d, i) => `<circle class="pt${c}" cx="${X[i]}" cy="${y(d).toFixed(1)}" r="${k === 0 ? 4 : 3}"/>`).join('');
-    h += `<text class="sv${c}" x="${X[0] - 10}" y="${(Ls[k] + 4).toFixed(1)}" text-anchor="end">${v[0].toFixed(1)}</text>`;
-    h += `<text class="sv${c}" x="${X[2] + 10}" y="${(Le[k] + 4).toFixed(1)}">${v[2].toFixed(1)}</text><text class="nm${c}" x="${X[2] + 42}" y="${(Le[k] + 4.5).toFixed(1)}">${n}</text>`;
-  });
-  $('#slope').innerHTML = h;
-})();
-const bMax = Math.max(...BANDS.map(b => b[1])), aMax = Math.max(...BANDS.map(b => b[2]));
-$('#hist').innerHTML = BANDS.map(b =>
-  `<div class="c${b[2] === aMax ? ' hot' : ''}"><div class="up"><b>${b[1]}</b><i style="--h:${(b[1] / bMax * 82).toFixed(1)}%"></i></div><span class="lab">${b[0]}</span>` +
-  `<div class="dn"><i style="--h:${(b[2] / aMax * 78).toFixed(1)}%"></i><b>${(b[2] / 1000).toFixed(1)}K</b></div></div>`).join('');
-
-// grain
-(() => {
-  const c = document.createElement('canvas'); c.width = c.height = 180;
-  const g = c.getContext('2d'), d = g.createImageData(180, 180);
-  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
-  g.putImageData(d, 0, 0);
-  $('#grain').style.backgroundImage = `url(${c.toDataURL()})`;
-})();
-
-// ---------- smooth scroll ----------
-gsap.registerPlugin(ScrollTrigger);
-let lenis = null;
-if (!reduce && window.Lenis) {
-  lenis = new Lenis({ duration: 1.25, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
-
-// ---------- three ----------
-const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-renderer.setClearColor(0x000000, 0);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
-
-const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x09090A, 4.5, 9);
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
-const key = new THREE.DirectionalLight(0xfff4e8, 2.1);
-key.position.set(2.2, 4.2, 2.6); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
-Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 0.5, far: 10 });
-scene.add(key);
-const rim = new THREE.DirectionalLight(0x4F7CFF, 2.4); rim.position.set(-3, 1.8, -2.4); scene.add(rim);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x0b0c14, 0.35));
-
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.5 }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const polar = new THREE.PolarGridHelper(1.35, 16, 5, 96, 0x4F7CFF, 0x2a2d3a);
-polar.material.transparent = true; polar.material.opacity = 0.28; polar.position.y = 0.001; scene.add(polar);
-
-const U = { uContour: { value: 0 }, uBlue: { value: new THREE.Color(0x4F7CFF) }, uTime: { value: 0 } };
-function plaster(hex, metal = 0.9, rough = 0.42, env = 1.25) {
-  const m = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal, envMapIntensity: env });
-  m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform float uContour;\nuniform vec3 uBlue;')
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        float band = fract(vWP.y * 9.7);
-        float cut = mix(1.02, 0.46, uContour);
-        if (uContour > 0.001 && band > cut) discard;
-        float edge = smoothstep(cut - 0.07, cut, band) * uContour;
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uBlue * 1.6, edge);`);
-  };
-  return m;
-}
-const MATS = { base: plaster(0x4A4E55), grip: plaster(0x16171A, 0, 0.72, 0.6), wheel: plaster(0x232529, 0.25, 0.6, 0.8), q: plaster(0x3D6BFF, 0.3, 0.1, 1.3) };
-const lineMat = new THREE.LineBasicMaterial({ color: 0x4F7CFF, transparent: true, opacity: 0, depthWrite: false });
-
-const rig = new THREE.Group(); scene.add(rig);
-const inner = new THREE.Group(); inner.position.x = 0.07; rig.add(inner);
-const parts = {};
-
-// ---------- question mark glow: breathing emissive, soft halo, and a ray burst as it lifts off ----------
-function spriteTex(draw, n = 512) {
-  const c = document.createElement('canvas'); c.width = c.height = n;
-  draw(c.getContext('2d'), n); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
-}
-const haloTex = spriteTex((g, n) => {
-  const gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
-  gr.addColorStop(0, 'rgba(230,238,255,1)'); gr.addColorStop(0.18, 'rgba(120,160,255,0.55)'); gr.addColorStop(0.5, 'rgba(79,124,255,0.12)'); gr.addColorStop(1, 'rgba(79,124,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, n, n);
-});
-const rayTex = spriteTex((g, n) => {
-  g.translate(n / 2, n / 2); g.globalCompositeOperation = 'lighter';
-  const N = 28;
-  for (let i = 0; i < N; i++) {
-    const a = i / N * Math.PI * 2 + (i % 3) * 0.05, len = n * (0.28 + ((i * 7919) % 13) / 13 * 0.22), w = 0.012 + ((i * 104729) % 7) / 7 * 0.03;
-    const gr = g.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
-    gr.addColorStop(0, 'rgba(235,242,255,0.95)'); gr.addColorStop(0.35, 'rgba(140,175,255,0.45)'); gr.addColorStop(1, 'rgba(79,124,255,0)');
-    g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0);
-    g.arc(0, 0, len, a - w, a + w); g.closePath(); g.fill();
-  }
-});
-const GLOW = { halo: null, rays: null, rays2: null, light: null, c: new THREE.Vector3(), k: 1 };
-function setupGlow(o) {
-  o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(GLOW.c);
-  GLOW.k = 1 / o.scale.x;
-  const mk = (tex, sc) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, opacity: 0 })); sp.position.copy(GLOW.c); sp.scale.setScalar(sc); sp.renderOrder = 5; o.add(sp); return sp; };
-  GLOW.halo = mk(haloTex, 1.4); GLOW.rays = mk(rayTex, 1); GLOW.rays2 = mk(rayTex, 1);
-  GLOW.light = new THREE.PointLight(0xBFD2FF, 0, 3.5, 2); GLOW.light.position.copy(GLOW.c); o.add(GLOW.light);
-  MATS.q.emissive = new THREE.Color(0x3D6BFF);
-}
-const EM_A = new THREE.Color(0x3D6BFF), EM_B = new THREE.Color(0xDCE6FF);
-
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // model is meshopt-compressed and quantized
-function loadCart(onLoad, onProgress, onError) {
-  const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r; });
-  let binary = false;
-  get('cart_wire.glb').then(r => { binary = true; return r; }, () => get('cart_wire.glb.txt')).then(r => {
-    const total = +r.headers.get('content-length') || 0, reader = r.body.getReader(), chunks = []; let got = 0;
-    const pump = () => reader.read().then(({ done, value }) => {
-      if (done) return binary ? new Blob(chunks).arrayBuffer() : new Blob(chunks).text();
-      chunks.push(value); got += value.length; if (total) onProgress({ loaded: got, total });
-      return pump();
-    });
-    return pump();
-  }).then(b64 => {
-    if (binary) return loader.parse(b64, '', onLoad, onError);
-    const bin = atob(b64.replace(/\s+/g, '')), buf = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-    loader.parse(buf.buffer, '', onLoad, onError);
-  }).catch(onError);
-}
-loadCart(gltf => {
-  gltf.scene.traverse(o => {
-    if (!o.isMesh) return;
-    o.material = o.name === 'Grip' ? MATS.grip : o.name === 'Wheels' ? MATS.wheel : o.name === 'Question' ? MATS.q : MATS.base;
-    o.castShadow = true; o.receiveShadow = true;
-    o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 4), lineMat));
-    parts[o.name] = { o, base: o.position.clone() };
-  });
-  inner.add(gltf.scene);
-  if (parts.Question) setupGlow(parts.Question.o);
-  $('#loading').classList.add('done');
-  intro();
-}, e => { if (e.total) $('#loading').textContent = `Loading model ${pad(Math.round(e.loaded / e.total * 100), 3)}%`; },
-() => { $('#loading').textContent = 'Model failed to load'; });
-
-// ---------- scroll state ----------
-const S = { spin: reduce ? 0 : 1, q: 1, x: 0.5, y: 0, ry: -0.62, rx: 0, ex: 0, wire: 0, contour: 0, dim: 1, tags: 0, grid: 1, lift: 0, sc: 1, blur: reduce ? 0 : 1 };
-const K = [
-  { x: 0.5, ry: -0.62, rx: 0, ex: 0, wire: 0, contour: 0, dim: 0, tags: 0, grid: 1 },
-  { spin: 0, x: 0.55, ry: -0.42, rx: 0.1, ex: 0, wire: 0, contour: 0, dim: 0, tags: 0, grid: 0.7 },
-  { x: 0.72, ry: -0.78, rx: 0.1, ex: 1, wire: 0, contour: 0, dim: 0, tags: 1, grid: 0.4, sc: 0.8 },
-  { sc: 1, x: 0.52, ry: 0.55, rx: 0.06, ex: 0.12, wire: 1, contour: 0, dim: 0, tags: 0, grid: 1 },
-  { x: 0.5, ry: -0.3, rx: 0.02, ex: 0, wire: 0, contour: 1, dim: 0, tags: 0, grid: 0.5 },
-  { x: 0.55, ry: -2.35, rx: 0.08, ex: 0.05, wire: 0, contour: 0, dim: 0, tags: 0, grid: 0.8 },
-  { x: 0.5, ry: -0.95, rx: 0.05, ex: 0, wire: 0, contour: 0, dim: 0, tags: 0, grid: 1 },
-  { x: 0.55, ry: 0.45, rx: 0.08, ex: 0.4, wire: 0, contour: 0, dim: 0, tags: 0, grid: 0.6 },
-  { spin: 1, x: 0.5, ry: -0.62, rx: 0, ex: 0, wire: 0, contour: 0, dim: 0, tags: 0, grid: 1 }
-];
-const chapters = $$('.ch');
-let tl = null;
-function buildTimeline() {
-  if (tl) { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); }
-  const max = document.documentElement.scrollHeight - innerHeight;
-  tl = gsap.timeline({ scrollTrigger: { trigger: '#main', start: 'top top', end: 'bottom bottom', scrub: reduce ? true : 1.1 } });
-  chapters.forEach((c, i) => {
-    if (i === 0) return;
-    const top = c.offsetTop;
-    const a = Math.max(0, (top - innerHeight * 1.0) / max), b = Math.min(1, (top - innerHeight * 0.15) / max);
-    tl.to(S, { ...K[i], duration: Math.max(0.001, b - a), ease: 'power2.inOut' }, a);
-  });
-  tl.set({}, {}, 1);
-  // the question mark lifts off and leaves through the top as soon as the reader starts scrolling
-  if (qTween) { qTween.scrollTrigger && qTween.scrollTrigger.kill(); qTween.kill(); }
-  qTween = gsap.fromTo(S, { q: 1 }, { q: 0, ease: 'power2.in', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 55%', scrub: true } });
-}
-let qTween = null;
-
-// chapter tracking + reveals
-let snapTheme = false, curCh = 0;
-const rail = $('#rail');
-rail.innerHTML = chapters.map((c, i) => `<span><b>${pad(i)} ${c.dataset.name}</b></span>`).join('');
-const ticks = [...rail.children];
-chapters.forEach((c, i) => ScrollTrigger.create({
-  trigger: c, start: 'top 55%', end: 'bottom 55%',
-  onToggle: self => {
-    if (!self.isActive) return;
-    const html = document.documentElement, want = c.dataset.theme === 'light';
-    // hero ↔ overview: the flip lands on the frame the light burst peaks, so no crossfade
-    if (Math.max(i, curCh) <= 1 && html.classList.contains('light') !== want) {
-      snapTheme = true; html.classList.add('snap');
-      requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('snap')));
-    }
-    curCh = i; html.classList.toggle('light', want); ticks.forEach((t, k) => t.classList.toggle('on', k === i)); $('#hud-ch').textContent = `${pad(i)} / ${pad(chapters.length - 1)}`; $('#hud-name').textContent = `${pad(i)} · ${c.dataset.name}`; }
-}));
-ticks[0].classList.add('on');
-
-if (!reduce) {
-  const revealables = $$('[data-r]').filter(el => el.getBoundingClientRect().top > innerHeight * 0.95);
-  gsap.set(revealables, { opacity: 0, y: 28 });
-  ScrollTrigger.batch(revealables, {
-    start: 'top 88%', once: true,
-    onEnter: els => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07, overwrite: true })
-  });
-  $$('.rows .b i').forEach(el => { gsap.set(el, { scaleX: 0 }); ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => gsap.to(el, { scaleX: 1, duration: 1.1, ease: 'expo.out', delay: 0.15 }) }); });
-  $$('#hist i').forEach((el, i) => { gsap.set(el, { scaleY: 0 }); ScrollTrigger.create({ trigger: '#hist', start: 'top 85%', once: true, onEnter: () => gsap.to(el, { scaleY: 1, duration: 1.1, ease: 'expo.out', delay: 0.1 + (i >> 1) * 0.07 + (i & 1) * 0.25 }) }); });
-  $$('[data-count]').forEach(el => {
-    const to = +el.dataset.count, dec = +(el.dataset.dec || 0), o = { v: 0 }, fmt = v => dec ? v.toFixed(dec) : money(Math.round(v));
-    el.textContent = fmt(0);
-    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(o, { v: to, duration: 1.6, ease: 'expo.out', onUpdate: () => { el.textContent = fmt(o.v); } }) });
-  });
-  // category bar grows segment by segment, in the same order as the rows
-  gsap.set('#catBar .seg i', { scaleY: 0, transformOrigin: 'bottom' });
-  ScrollTrigger.create({ trigger: '#catBar', start: 'top 85%', once: true, onEnter: () => gsap.to('#catBar .seg i', { scaleY: 1, duration: 0.7, ease: 'expo.out', stagger: 0.08, delay: 0.2 }) });
-  // days vs spend: the spend bar grows past the days bar a beat later
-  $$('.ratio .bar i').forEach((el, i) => { gsap.set(el, { scaleX: 0 }); ScrollTrigger.create({ trigger: '.ratio', start: 'top 85%', once: true, onEnter: () => gsap.to(el, { scaleX: 1, duration: 1.3, ease: 'expo.out', delay: 0.2 + i * 0.35 }) }); });
-  // slope lines draw left to right, the highlighted one last
-  const lines = $$('#slope .ln'), marks = $$('#slope .pt, #slope .sv, #slope .nm');
-  lines.forEach(l => { const L = l.getTotalLength(); gsap.set(l, { strokeDasharray: L, strokeDashoffset: L }); });
-  gsap.set(marks, { opacity: 0 });
-  ScrollTrigger.create({ trigger: '#slope', start: 'top 80%', once: true, onEnter: () => {
-    gsap.to([...lines].reverse(), { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', stagger: 0.18, delay: 0.2 });
-    gsap.to(marks, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.02, delay: 1.1 });
-  } });
-}
-
-// tags for exploded view
-const tagsEl = $('#tags'), leaders = $('#leaders');
-PARTS.forEach(p => {
-  const d = document.createElement('div');
-  d.className = 'ptag' + (p.d[0] < 0 ? ' l' : '');
-  const amt = p.cat < 0 ? REST : CATS[p.cat][1];
-  d.innerHTML = `<span>${p.cat < 0 ? 'Everything else' : EN[p.cat]}</span><b>${p.cat < 0 ? '其餘 11 類' : CATS[p.cat][0]}</b><em>NT$ ${money(amt)} · ${(amt / SUM * 100).toFixed(1)}%</em>`;
-  tagsEl.appendChild(d); p.tag = d;
-  p.path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); leaders.appendChild(p.path);
-  p.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); p.dot.setAttribute('r', '2.5'); p.dot.setAttribute('fill', '#4F7CFF'); leaders.appendChild(p.dot);
-});
-
-// ---------- intro ----------
-function intro() {
-  if (reduce) { S.blur = 0; return; }
-  gsap.fromTo(S, { blur: 1 }, { blur: 0, duration: 1.8, ease: 'expo.out', delay: 0.1 });
-  gsap.fromTo(S, { lift: 0.12 }, { lift: 0, duration: 1.8, ease: 'expo.out' });
-  gsap.from('.hero [data-r]', { opacity: 0, y: 30, duration: 1.1, ease: 'expo.out', stagger: 0.09, delay: 0.25 });
-}
-
-// ---------- layout ----------
-let W = 1, H = 1, narrow = false;
-function resize() {
-  W = innerWidth; H = innerHeight; narrow = W < 760;
-  renderer.setSize(W, H, false);
-  camera.aspect = W / H;
-  camera.fov = narrow ? 34 : 26;
-  camera.updateProjectionMatrix();
-  $('#overlay').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  buildTimeline(); ScrollTrigger.refresh();
-}
-addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
-
-// ---------- pointer ----------
-const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
-addEventListener('pointermove', e => { ptr.tx = e.clientX / W * 2 - 1; ptr.ty = e.clientY / H * 2 - 1; });
-
-// ---------- render ----------
-const v = new THREE.Vector3(), v2 = new THREE.Vector3();
-const FOG_D = new THREE.Color(0x09090A), FOG_L = new THREE.Color(0xECEAE5); let L = 0;
-const groundBox = new THREE.Box3();
-const LINE_D = new THREE.Color(0x4F7CFF), LINE_L = new THREE.Color(0x9DB6FF);
-const toScreen = (p, out) => { out.copy(p).project(camera); return [(out.x + 1) / 2 * W, (1 - out.y) / 2 * H]; };
-function frame(time) {
-  const t = time;
-  ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
-  const k = narrow ? 0 : 1;
-  const idle = reduce ? 0 : Math.sin(t * 0.6) * 0.012;
-  rig.position.x = S.x * k + (narrow && S.x > 1 ? S.x : 0);
-  // keep the casters on the floor: lift for tilt, and lift the whole cart while the wheels drop away in the exploded view
-  rig.position.y = 0;
-  rig.scale.setScalar(S.sc * (narrow ? 1 : 0.8));
-  const sa = ((t * 0.28 + Math.PI) % (Math.PI * 2)) - Math.PI; // idle spin, wrapped so it unwinds the short way
-  rig.rotation.y = S.ry + sa * S.spin + ptr.x * (reduce ? 0 : 0.1);
-  rig.rotation.x = S.rx + ptr.y * (reduce ? 0 : 0.03);
-  if (parts.Wheels) { // casters rest exactly on the floor whatever the tilt or scale
-    rig.updateMatrixWorld(true);
-    rig.position.y = S.lift - groundBox.setFromObject(parts.Wheels.o).min.y + 0.001;
-  } else rig.position.y = S.lift;
-  polar.position.x = rig.position.x;
-
-  const e = S.ex < 0.5 ? 4 * S.ex ** 3 : 1 - Math.pow(-2 * S.ex + 2, 3) / 2;
-  for (const n in parts) {
-    if (n === 'Question') continue;
-    const P = PARTS.find(p => p.name === (FOLLOW[n] || n));
-    const off = P ? P.off : [0, 0, 0], q = parts[n];
-    q.o.position.set(q.base.x + off[0] * e, q.base.y + off[1] * e, q.base.z + off[2] * e);
-  }
-  const Q = parts.Question;
-  if (Q) {
-    const up = 1 - S.q;
-    // stays visible (hiding it would drop the point light and force a shader recompile); it is far above frame once gone
-    Q.o.position.set(Q.base.x, Q.base.y + up * up * 1.15 + (reduce ? 0 : Math.sin(t * 1.3) * 0.015), Q.base.z);
-    Q.o.rotation.y = up * 1.4;
-    if (up >= 0.985) Q.o.position.y += 40; // parked far out of frame once it has burst
-    if (GLOW.halo) {
-      const breath = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 1.55);            // ~4 s breathing cycle
-      const e = Math.min(1, up / 0.9) ** 1.3;                                 // brightens as it rises
-      const out = up < 0.985 ? 1 : 0;                                         // gone on the same frame the page turns white            // fades while leaving the frame
-      MATS.q.emissiveIntensity = (0.25 + breath * 0.35 + e * 4.5) * out;
-      MATS.q.emissive.copy(EM_A).lerp(EM_B, e * 0.8);
-      GLOW.halo.material.opacity = Math.min(1, 0.35 + breath * 0.3 + e * 0.5) * out;
-      GLOW.halo.scale.setScalar((1.2 + breath * 0.15 + e * 2.6) * GLOW.k);
-      GLOW.rays.material.opacity = e * 0.95 * out;
-      GLOW.rays.scale.setScalar((0.8 + e * 6) * GLOW.k);
-      GLOW.rays.material.rotation = t * 0.12;
-      GLOW.rays2.material.opacity = e * 0.55 * out;
-      GLOW.rays2.scale.setScalar((0.6 + e * 4.2) * GLOW.k);
-      GLOW.rays2.material.rotation = -t * 0.2 + 0.3;
-      GLOW.light.intensity = (0.3 + breath * 0.3 + e * 7) * out;
-      rig.updateMatrixWorld(true);
-      const [fx, fy] = toScreen(Q.o.localToWorld(v.copy(GLOW.c)), v2);
-      const fl = $('#flare');
-      fl.style.opacity = Math.min(1, e * 1.05 * out).toFixed(3);
-      if (Number.isFinite(fx + fy)) fl.style.transform = `translate(${fx.toFixed(1)}px, ${fy.toFixed(1)}px) scale(${(0.3 + e * 1.1).toFixed(3)})`;
-    }
-  }
-  const lt = document.documentElement.classList.contains('light') ? 1 : 0;
-  if (snapTheme) { L = lt; snapTheme = false; }
-  L += (lt - L) * 0.07; scene.fog.color.copy(FOG_D).lerp(FOG_L, L);
-  polar.material.opacity = (0.28 - L * 0.1) * S.grid;
-  // on light chapters the cart turns into pale blue line work so it never fights the copy
-  const w = Math.max(S.wire, L);
-  lineMat.color.copy(LINE_D).lerp(LINE_L, L);
-  lineMat.opacity = w * (0.7 - L * 0.15);
-  floor.material.opacity = 0.5 * (1 - L);
-  const op = 1 - w * 0.97;
-  for (const m of Object.values(MATS)) { const tr = op < 0.999; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = op; m.depthWrite = op > 0.5; }
-  U.uContour.value = S.contour;
-  canvas.style.filter = S.blur > 0.01 ? `blur(${(S.blur * 22).toFixed(1)}px)` : '';
-
-  const dist = narrow ? 5.2 : 4.5;
-  camera.position.set(-0.12 * k + ptr.x * 0.08, 0.98 - ptr.y * 0.05, dist);
-  camera.lookAt(-0.12 * k, 0.52 - k * 0.05, 0);
-  renderer.render(scene, camera);
-
-  // dimension line (hero)
-  const dg = $('#dimline');
-  dg.setAttribute('opacity', (S.dim * (1 - S.blur)).toFixed(3));
-  if (S.dim > 0.01) {
-    rig.updateMatrixWorld(true);
-    const a = toScreen(inner.localToWorld(v.set(-0.58, 1.25, 0)), v2), b = toScreen(inner.localToWorld(v.set(0.44, 1.25, 0)), v2.clone());
-    const y = Math.min(a[1], b[1]) - 10, x1 = Math.min(a[0], b[0]), x2 = Math.max(a[0], b[0]);
-    if (!Number.isFinite(x1 + x2 + y)) return;
-    $('#dl').setAttribute('x1', x1); $('#dl').setAttribute('x2', x2); $('#dl').setAttribute('y1', y); $('#dl').setAttribute('y2', y);
-    $('#dl1').setAttribute('x1', x1); $('#dl1').setAttribute('x2', x1); $('#dl1').setAttribute('y1', y - 5); $('#dl1').setAttribute('y2', y + 5);
-    $('#dl2').setAttribute('x1', x2); $('#dl2').setAttribute('x2', x2); $('#dl2').setAttribute('y1', y - 5); $('#dl2').setAttribute('y2', y + 5);
-    $('#dt').setAttribute('x', (x1 + x2) / 2); $('#dt').setAttribute('y', y - 10);
-  }
-
-  // exploded tags
-  const tagOp = narrow ? 0 : Math.max(0, (S.tags - 0.55) / 0.45);
-  leaders.setAttribute('opacity', tagOp.toFixed(3));
-  rail.style.opacity = (1 - tagOp).toFixed(3);
-  PARTS.forEach((p, i) => {
-    p.tag.style.opacity = tagOp;
-    if (tagOp <= 0) return;
-    const q = parts[p.name]; if (!q) return;
-    rig.updateMatrixWorld(true);
-    const [sx, sy] = toScreen(q.o.parent.localToWorld(v.set(p.a[0], p.a[1], p.a[2]).add(q.o.position).sub(q.base)), v2);
-    const ex = sx + p.d[0] * 70, ey = sy + p.d[1] * 34, fx = ex + p.d[0] * 26;
-    p.path.setAttribute('points', `${sx},${sy} ${ex},${ey} ${fx},${ey}`);
-    p.dot.setAttribute('cx', sx); p.dot.setAttribute('cy', sy);
-    p.tag.style.left = p.d[0] > 0 ? `${fx + 8}px` : '';
-    p.tag.style.right = p.d[0] < 0 ? `${W - fx + 8}px` : '';
-    p.tag.style.top = `${ey}px`;
-  });
-
-  // HUD readouts
-  const deg = ((rig.rotation.y * 180 / Math.PI) % 360);
-  $('#hud-xyz').textContent = `ROT ${deg < 0 ? '−' : '+'}${pad(Math.abs(deg).toFixed(1), 5)}°   EXP ${S.ex.toFixed(2)}   WIRE ${S.wire.toFixed(2)}   CUT ${S.contour.toFixed(2)}`;
-  const max = document.documentElement.scrollHeight - innerHeight;
-  $('#hud-pct').textContent = `SCROLL ${pad(Math.round(scrollY / Math.max(1, max) * 100), 3)}%`;
-}
-gsap.ticker.add(frame);
-
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => resize());
-resize();
-</script>
+</html>
