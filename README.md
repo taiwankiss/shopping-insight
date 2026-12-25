@@ -15,7 +15,7 @@ Big running type and numbers carry the story through ten scenes: title, overview
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole page |
-| `favicon.png`, `apple-touch-icon.png`, `icon-512.png` | Icons |
+| `icon.svg`, `favicon.png`, `apple-touch-icon.png`, `icon-512.png` | Icons |
 | `cart_wire.glb`, `cart_wire.glb.txt`, `blender/cart_wire.py` | The 3D cart from the previous version, no longer used by the page |
 
 ## Run locally
